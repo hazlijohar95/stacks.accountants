@@ -46,7 +46,7 @@ main {
   /* The word fills the width: six 0.6em cells, less the outer side bearings, is 3.432em of ink.
      On short screens it shrinks to the height left by the header and by everything below it. */
   --fit-width: calc((100cqi - 2 * var(--pad)) / 3.432);
-  --below: calc(var(--drop) + 4.2 * var(--text) + 1.5 * var(--small) + 2rem + var(--pad));
+  --below: calc(var(--drop) + 2.8 * var(--text) + 1.5 * var(--small) + 2rem + var(--pad));
   --insets: calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));
   --fit-height: calc(
     (100svh - var(--insets) - 2 * var(--pad) - var(--mark) - var(--below) - 1rem) / 0.8
