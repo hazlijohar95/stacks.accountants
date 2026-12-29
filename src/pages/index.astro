@@ -1,16 +1,38 @@
 ---
 import Logo from "../logo.svg";
 import wordmarkFont from "../fonts/OpenMono-SemiBold-latin.woff2?url";
+import { fields, name, repository, statement, tagline } from "../site";
 import "../style.css";
 
+const title = `${name} · ${tagline}`;
+const description = `${tagline}. ${statement}`;
 const home = new URL("/", Astro.site).href;
-const socialImage = new URL("/social.png", Astro.site).href;
+const socialImage = new URL("/og.png", Astro.site).href;
 
-const fields = [
-  { name: "Accounting", line: "Close the books." },
-  { name: "Tax", line: "File the return." },
-  { name: "Audit", line: "Test the numbers." },
-];
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${home}#organization`,
+      name,
+      url: home,
+      logo: new URL("/logo.png", Astro.site).href,
+      description,
+      knowsAbout: fields.map((field) => field.name),
+      sameAs: [repository],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${home}#website`,
+      name,
+      url: home,
+      description,
+      inLanguage: "en",
+      publisher: { "@id": `${home}#organization` },
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -18,27 +40,29 @@ const fields = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>stacks.accountants · Open source tools for accounting, tax and audit</title>
-    <meta
-      name="description"
-      content="An open source community making tools for accounting, tax and audit. Built for people, by a CPA and technologist."
-    />
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <meta name="theme-color" content="#143dcd" />
     <link rel="canonical" href={home} />
-    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="describedby" type="text/plain" href="/llms.txt" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={home} />
-    <meta property="og:title" content="stacks.accountants" />
-    <meta property="og:description" content="Open source tools for accounting, tax and audit." />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={statement} />
     <meta property="og:image" content={socialImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="stacks.accountants in white on cobalt blue, standing on a double rule, with the sigma mark above."
+      content="The stacks.accountants sigma mark in white on cobalt blue. Its double underline runs off the right edge and carries the name and the line: Open source tools for accounting, tax and audit."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href={wordmarkFont} as="font" type="font/woff2" crossorigin />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
   <body class="osc-display">
     <main>
@@ -46,16 +70,13 @@ const fields = [
       <h1><span>stacks.</span><span>accountants</span></h1>
       <hr />
       <div class="below">
-        <p class="statement">
-          An open source community making tools for accountants. Built for people, by a CPA and
-          technologist.
-        </p>
+        <p class="statement">{statement}</p>
         <div class="fields">
           {
-            fields.map(({ name, line }) => (
+            fields.map((field) => (
               <section>
-                <h2>{name}</h2>
-                <p>{line}</p>
+                <h2>{field.name}</h2>
+                <p>{field.line}</p>
               </section>
             ))
           }
