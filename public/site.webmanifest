@@ -1,0 +1,12 @@
+{
+  "name": "stacks.accountants",
+  "short_name": "stacks",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#143dcd",
+  "theme_color": "#143dcd",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

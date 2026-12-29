@@ -23,12 +23,16 @@
 :root {
   --osc-mono: "OpenMono", "SFMono-Regular", Consolas, monospace;
   background-color: #143dcd;
+  /* One screen, nothing to pull: no rubber-banding or pull-to-refresh. */
+  overscroll-behavior: none;
 }
 
-body {
+/* The display runs edge to edge and flat, so it meets the phone's status bar without a seam. */
+body.osc-display {
   margin: 0;
   border: 0;
   box-shadow: none;
+  background-image: none;
   container-type: inline-size;
 }
 
@@ -37,12 +41,16 @@ main {
   /* Ink width of the longest wordmark line, in em: 0.6 a cell, less the outer side bearings. */
   --ink: 10.632;
   --word: calc((100cqi - 2 * var(--pad)) / var(--ink));
-  --rule: max(2px, calc(var(--word) * 0.02));
+  --rule: max(1px, round(var(--word) * 0.012, 1px));
   --mark: clamp(2.5rem, 4cqi, 4rem);
 
   display: grid;
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
-  min-height: 100svh;
+  /* A definite height: with min-height, a tall row would stretch the other to keep the ratio. */
+  height: 100svh;
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
 }
 
 h1,
@@ -59,11 +67,11 @@ p {
   margin: var(--pad) 0 0 calc(var(--pad) - var(--mark) * 6 / 64);
 }
 
-/* No letter in the name has a descender, so the word stands directly on the rule. */
+/* No letter in the name has a descender: trim the line box to the baseline, then leave a 0.1em gap. */
 h1 {
   grid-area: 1 / 1;
   align-self: end;
-  margin: calc(var(--pad) * 2 + var(--mark)) var(--pad) -0.1275em;
+  margin: calc(var(--pad) * 2 + var(--mark)) var(--pad) calc(0.1em - 0.1275em);
   font-size: var(--word);
   font-weight: 600;
   line-height: 1;
@@ -74,9 +82,10 @@ h1 {
 /* The accountant's double underline: this total is final. */
 hr {
   width: 100%;
-  height: calc(var(--rule) * 4);
+  height: calc(var(--rule) * 5);
   margin: 0;
   border: 0;
+  color: inherit;
   background:
     linear-gradient(currentColor 0 0) top left,
     linear-gradient(currentColor 0 0) bottom left;
@@ -99,7 +108,7 @@ h2 {
 }
 .statement {
   max-width: 54ch;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 h2 {
   font-weight: 600;
@@ -129,7 +138,7 @@ section {
   }
   h1 {
     line-height: 0.9;
-    margin-bottom: -0.0775em;
+    margin-bottom: calc(0.1em - 0.0775em);
   }
   h1 span {
     display: block;
