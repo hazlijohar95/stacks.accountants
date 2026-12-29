@@ -38,29 +38,37 @@ body.osc-display {
 
 main {
   --pad: max(clamp(1.25rem, 3cqi, 3rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  --end: max(var(--pad), env(safe-area-inset-bottom));
   --mark: clamp(2.5rem, 4cqi, 4rem);
   --text: clamp(1.125rem, 1.7cqi, 1.75rem);
   --small: clamp(0.9375rem, 1.2cqi, 1.25rem);
   --drop: clamp(1.25rem, 4svh, 2.5rem);
+  --line: 1px solid rgb(255 255 255 / 0.35);
 
   /* The word fills the width: six 0.6em cells, less the outer side bearings, is 3.432em of ink.
-     On short screens it shrinks to the height left by the header and by everything below it. */
+     On short screens it shrinks to the height that the header, statement and fields leave free. */
+  --statement-height: calc(2 * var(--drop) + 1.4 * var(--text) + 1px);
+  --fields-height: max(
+    calc(var(--drop) + 1.4 * var(--text) + 1.5 * var(--small) + var(--end) + 1px),
+    18svh
+  );
   --fit-width: calc((100cqi - 2 * var(--pad)) / 3.432);
-  --below: calc(var(--drop) + 2.8 * var(--text) + 1.5 * var(--small) + 2rem + var(--pad));
-  --insets: calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));
   --fit-height: calc(
-    (100svh - var(--insets) - 2 * var(--pad) - var(--mark) - var(--below) - 1rem) / 0.8
+    (
+        100svh - env(safe-area-inset-top) - 3 * var(--pad) - var(--mark) - var(--statement-height) -
+          var(--fields-height)
+      ) /
+      0.8
   );
   --word: min(var(--fit-width), var(--fit-height));
-  --rule: max(1px, round(var(--word) * 0.006, 1px));
 
   display: grid;
   box-sizing: border-box;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
-  /* A definite height: with min-height, a tall row would stretch the other to keep the ratio. */
+  grid-template-rows: minmax(min-content, 1fr) auto auto;
+  /* A definite height, so the first row takes exactly the space the others leave. */
   height: 100svh;
-  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  padding: env(safe-area-inset-top) var(--pad) 0;
 }
 
 h1,
@@ -76,7 +84,7 @@ header {
   align-items: center;
   justify-content: space-between;
   height: var(--mark);
-  margin: var(--pad) var(--pad) 0;
+  margin-top: var(--pad);
 }
 /* Six of the 64 units are padding on the left; pull the ink onto the margin. */
 .mark {
@@ -103,11 +111,12 @@ header a:focus-visible {
   outline-offset: -4px;
 }
 
-/* The line box is exactly the height of the k, 0.74em, so its bottom edge is the baseline. */
+/* The line box is exactly the height of the k, 0.74em, so its bottom edge is the baseline.
+   The padding leaves room for the round letters, which dip just below it. */
 h1 {
   grid-area: 1 / 1;
   align-self: end;
-  margin: calc(var(--pad) * 2 + var(--mark)) var(--pad) 0;
+  margin: calc(var(--pad) * 2 + var(--mark)) 0 var(--pad);
   padding-bottom: 0.06em;
   overflow: clip;
   font-size: var(--word);
@@ -120,35 +129,14 @@ h1 span {
   display: block;
 }
 
-/* The accountant's double underline: this total is final. */
-hr {
-  width: 100%;
-  height: calc(var(--rule) * 5);
-  margin: 0;
-  border: 0;
-  color: inherit;
-  background:
-    linear-gradient(currentColor 0 0) top left,
-    linear-gradient(currentColor 0 0) bottom left;
-  background-size: 100% var(--rule);
-  background-repeat: no-repeat;
-}
-
-.below {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2rem;
-  padding: var(--drop) var(--pad) var(--pad);
-}
-
 .statement,
 h2 {
   font-size: var(--text);
   line-height: 1.4;
 }
 .statement {
-  max-width: 54ch;
+  padding-block: var(--drop);
+  border-top: var(--line);
   text-wrap: balance;
 }
 h2 {
@@ -159,13 +147,16 @@ h2 {
 .fields {
   display: grid;
   grid-template-columns: 1117fr 1200fr 1115fr;
+  min-height: 18svh;
+  border-top: var(--line);
 }
 section {
   min-width: 0;
+  padding: var(--drop) 0 var(--end);
   font-size: var(--small);
   & + & {
     padding-left: clamp(0.75rem, 1.5cqi, 1.5rem);
-    border-left: 1px solid #ffffff80;
+    border-left: var(--line);
   }
   & p {
     color: var(--text-color-kumo-subtle);
@@ -175,10 +166,11 @@ section {
 @container (max-width: 40rem) {
   main {
     --word: var(--fit-width);
-    grid-template-rows: minmax(min-content, 5fr) auto minmax(min-content, 6fr);
   }
   .fields {
     grid-template-columns: 1fr;
+    min-height: 0;
+    padding-bottom: calc(var(--end) - 0.875rem);
   }
   section {
     display: flex;
@@ -186,14 +178,11 @@ section {
     align-items: baseline;
     justify-content: space-between;
     column-gap: 1rem;
-    padding-block: 0.625rem;
-    border-top: 1px solid #ffffff80;
+    padding: 0.875rem 0;
     & + & {
       padding-left: 0;
+      border-top: var(--line);
       border-left: 0;
-    }
-    &:last-child {
-      padding-bottom: 0;
     }
   }
 }
@@ -202,24 +191,9 @@ section {
   h1 span {
     animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
-  hr {
-    animation: total 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.15s backwards;
-  }
 }
 @keyframes rise {
   from {
     transform: translateY(110%);
-  }
-}
-@keyframes total {
-  from {
-    background-size:
-      0% var(--rule),
-      0% var(--rule);
-  }
-  50% {
-    background-size:
-      100% var(--rule),
-      0% var(--rule);
   }
 }
