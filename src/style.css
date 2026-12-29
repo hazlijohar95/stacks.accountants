@@ -1,6 +1,6 @@
 @import "oscilloscope/theme.css";
 
-/* The metric overrides pin the baseline, which the h1 margin below relies on. */
+/* The metric overrides pin the baseline, which the h1 line height below relies on. */
 @font-face {
   font-family: "OpenMono";
   src: url("./fonts/OpenMono-Regular-latin.woff2") format("woff2");
@@ -37,12 +37,22 @@ body.osc-display {
 }
 
 main {
-  --pad: clamp(1.25rem, 3cqi, 3rem);
-  /* Ink width of the longest wordmark line, in em: 0.6 a cell, less the outer side bearings. */
-  --ink: 10.632;
-  --word: calc((100cqi - 2 * var(--pad)) / var(--ink));
-  --rule: max(1px, round(var(--word) * 0.012, 1px));
+  --pad: max(clamp(1.25rem, 3cqi, 3rem), env(safe-area-inset-left), env(safe-area-inset-right));
   --mark: clamp(2.5rem, 4cqi, 4rem);
+  --text: clamp(1.125rem, 1.7cqi, 1.75rem);
+  --small: clamp(0.9375rem, 1.2cqi, 1.25rem);
+  --drop: clamp(1.25rem, 4svh, 2.5rem);
+
+  /* The word fills the width: six 0.6em cells, less the outer side bearings, is 3.432em of ink.
+     On short screens it shrinks to the height left by the header and by everything below it. */
+  --fit-width: calc((100cqi - 2 * var(--pad)) / 3.432);
+  --below: calc(var(--drop) + 4.2 * var(--text) + 1.5 * var(--small) + 2rem + var(--pad));
+  --insets: calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  --fit-height: calc(
+    (100svh - var(--insets) - 2 * var(--pad) - var(--mark) - var(--below) - 1rem) / 0.8
+  );
+  --word: min(var(--fit-width), var(--fit-height));
+  --rule: max(1px, round(var(--word) * 0.006, 1px));
 
   display: grid;
   box-sizing: border-box;
@@ -79,7 +89,7 @@ header a {
   margin: -0.75rem;
   padding: 0.75rem;
   color: inherit;
-  font-size: clamp(0.9375rem, 1.2cqi, 1.25rem);
+  font-size: var(--small);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
   position: relative;
@@ -93,16 +103,21 @@ header a:focus-visible {
   outline-offset: -4px;
 }
 
-/* No letter in the name has a descender: trim the line box to the baseline, then leave a 0.1em gap. */
+/* The line box is exactly the height of the k, 0.74em, so its bottom edge is the baseline. */
 h1 {
   grid-area: 1 / 1;
   align-self: end;
-  margin: calc(var(--pad) * 2 + var(--mark)) var(--pad) calc(0.1em - 0.1275em);
+  margin: calc(var(--pad) * 2 + var(--mark)) var(--pad) 0;
+  padding-bottom: 0.06em;
+  overflow: clip;
   font-size: var(--word);
   font-weight: 600;
-  line-height: 1;
+  line-height: 0.74;
   text-indent: -0.083em;
   white-space: nowrap;
+}
+h1 span {
+  display: block;
 }
 
 /* The accountant's double underline: this total is final. */
@@ -124,12 +139,12 @@ hr {
   flex-direction: column;
   justify-content: space-between;
   gap: 2rem;
-  padding: clamp(1.25rem, 4svh, 2.5rem) var(--pad) var(--pad);
+  padding: var(--drop) var(--pad) var(--pad);
 }
 
 .statement,
 h2 {
-  font-size: clamp(1.125rem, 1.7cqi, 1.75rem);
+  font-size: var(--text);
   line-height: 1.4;
 }
 .statement {
@@ -140,14 +155,14 @@ h2 {
   font-weight: 600;
 }
 
-/* Six letters to a column: the dividers fall on the wordmark's cell edges. */
+/* Two letters to a column: the dividers fall between the wordmark's cells. */
 .fields {
   display: grid;
-  grid-template-columns: 3517fr 3600fr 3515fr;
+  grid-template-columns: 1117fr 1200fr 1115fr;
 }
 section {
   min-width: 0;
-  font-size: clamp(0.9375rem, 1.2cqi, 1.25rem);
+  font-size: var(--small);
   & + & {
     padding-left: clamp(0.75rem, 1.5cqi, 1.5rem);
     border-left: 1px solid #ffffff80;
@@ -159,15 +174,8 @@ section {
 
 @container (max-width: 40rem) {
   main {
-    --ink: 6.438;
+    --word: var(--fit-width);
     grid-template-rows: minmax(min-content, 5fr) auto minmax(min-content, 6fr);
-  }
-  h1 {
-    line-height: 0.9;
-    margin-bottom: calc(0.1em - 0.0775em);
-  }
-  h1 span {
-    display: block;
   }
   .fields {
     grid-template-columns: 1fr;
@@ -191,8 +199,16 @@ section {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  h1 span {
+    animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
   hr {
     animation: total 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.15s backwards;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(110%);
   }
 }
 @keyframes total {
