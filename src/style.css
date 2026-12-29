@@ -1,0 +1,164 @@
+@import "oscilloscope/theme.css";
+
+/* The metric overrides pin the baseline, which the h1 margin below relies on. */
+@font-face {
+  font-family: "OpenMono";
+  src: url("./fonts/OpenMono-Regular-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  ascent-override: 96.5%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "OpenMono";
+  src: url("./fonts/OpenMono-SemiBold-latin.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  ascent-override: 96.5%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --osc-mono: "OpenMono", "SFMono-Regular", Consolas, monospace;
+  background-color: #143dcd;
+}
+
+body {
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  container-type: inline-size;
+}
+
+main {
+  --pad: clamp(1.25rem, 3cqi, 3rem);
+  /* Ink width of the longest wordmark line, in em: 0.6 a cell, less the outer side bearings. */
+  --ink: 10.632;
+  --word: calc((100cqi - 2 * var(--pad)) / var(--ink));
+  --rule: max(2px, calc(var(--word) * 0.02));
+
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
+  min-height: 100svh;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* No letter in the name has a descender, so the word stands directly on the rule. */
+h1 {
+  align-self: end;
+  margin: var(--pad) var(--pad) -0.1275em;
+  font-size: var(--word);
+  font-weight: 600;
+  line-height: 1;
+  text-indent: -0.083em;
+  white-space: nowrap;
+}
+
+/* The accountant's double underline: this total is final. */
+hr {
+  width: 100%;
+  height: calc(var(--rule) * 4);
+  margin: 0;
+  border: 0;
+  background:
+    linear-gradient(currentColor 0 0) top left,
+    linear-gradient(currentColor 0 0) bottom left;
+  background-size: 100% var(--rule);
+  background-repeat: no-repeat;
+}
+
+.below {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(1.25rem, 4svh, 2.5rem) var(--pad) var(--pad);
+}
+
+.statement,
+h2 {
+  font-size: clamp(1.125rem, 1.7cqi, 1.75rem);
+  line-height: 1.4;
+}
+.statement {
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+h2 {
+  font-weight: 600;
+}
+
+/* Six letters to a column: the dividers fall on the wordmark's cell edges. */
+.fields {
+  display: grid;
+  grid-template-columns: 3517fr 3600fr 3515fr;
+}
+section {
+  min-width: 0;
+  font-size: clamp(0.9375rem, 1.2cqi, 1.25rem);
+  & + & {
+    padding-left: clamp(0.75rem, 1.5cqi, 1.5rem);
+    border-left: 1px solid #ffffff80;
+  }
+  & p {
+    color: var(--text-color-kumo-subtle);
+  }
+}
+
+@container (max-width: 40rem) {
+  main {
+    --ink: 6.438;
+    grid-template-rows: minmax(min-content, 5fr) auto minmax(min-content, 6fr);
+  }
+  h1 {
+    line-height: 0.9;
+    margin-bottom: -0.0775em;
+  }
+  h1 span {
+    display: block;
+  }
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 1rem;
+    padding-block: 0.625rem;
+    border-top: 1px solid #ffffff80;
+    & + & {
+      padding-left: 0;
+      border-left: 0;
+    }
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  hr {
+    animation: total 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.15s backwards;
+  }
+}
+@keyframes total {
+  from {
+    background-size:
+      0% var(--rule),
+      0% var(--rule);
+  }
+  50% {
+    background-size:
+      100% var(--rule),
+      0% var(--rule);
+  }
+}

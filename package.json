@@ -1,0 +1,16 @@
+{
+  "name": "stacks.accountants",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "vite build && cf deploy ./dist"
+  },
+  "devDependencies": {
+    "cf": "1.4.0",
+    "oscilloscope": "github:elithrar/oscilloscope#86a5dd76667c49f4350a8d36f1dc9c3d90ea7366",
+    "vite": "^8.4.6"
+  }
+}
