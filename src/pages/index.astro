@@ -1,4 +1,5 @@
 ---
+import GitHub from "../github.svg";
 import Logo from "../logo.svg";
 import wordmarkFont from "../fonts/OpenMono-SemiBold-latin.woff2?url";
 import { fields, name, repository, statement, tagline } from "../site";
@@ -70,7 +71,7 @@ const structuredData = {
     <main>
       <header>
         <Logo class="mark" aria-hidden="true" />
-        <a href={repository}>GitHub</a>
+        <a href={repository} aria-label="GitHub" title="GitHub"><GitHub aria-hidden="true" /></a>
       </header>
       <h1><span>stacks</span></h1>
       <p class="statement">{statement}</p>
