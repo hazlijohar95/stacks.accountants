@@ -70,8 +70,13 @@ const structuredData = {
   <body class="osc-display">
     <main>
       <header>
-        <Logo class="mark" aria-hidden="true" />
-        <a href={repository} aria-label="GitHub" title="GitHub"><GitHub aria-hidden="true" /></a>
+        <a class="home" href="/" aria-label={name}>
+          <Logo class="mark" aria-hidden="true" />
+          <span class="name" aria-hidden="true">
+            {[...name].map((letter, i) => <span style={`--i:${i}`}>{letter}</span>)}
+          </span>
+        </a>
+        <a class="repo" href={repository} aria-label="GitHub" title="GitHub"><GitHub aria-hidden="true" /></a>
       </header>
       <h1><span>stacks</span></h1>
       <p class="statement">{statement}</p>

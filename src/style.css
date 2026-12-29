@@ -86,31 +86,61 @@ header {
   height: var(--mark);
   margin-top: var(--pad);
 }
+header a {
+  position: relative;
+  z-index: 1;
+  color: inherit;
+  text-decoration: none;
+}
+header a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
 /* Six of the 64 units are padding on the left; pull the ink onto the margin. */
-.mark {
-  width: var(--mark);
-  height: var(--mark);
+.home {
   margin-left: calc(var(--mark) * -6 / 64);
 }
-header a {
+.mark {
+  display: block;
+  width: var(--mark);
+  height: var(--mark);
+  overflow: visible;
+}
+/* The name waits below its own clipped line and rises beside the mark, a letter at a time. */
+.name {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.6em);
+  translate: 0 -50%;
+  overflow: clip;
+  font-size: calc(var(--mark) * 0.42);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  & span {
+    display: inline-block;
+    transform: translateY(110%);
+  }
+}
+.home:is(:hover, :focus-visible) .name span {
+  transform: none;
+}
+.repo {
   /* Padding makes a 44px touch target; the negative margin keeps the icon on the page margin. */
   margin: -0.75rem;
   padding: 0.75rem;
-  color: inherit;
-  position: relative;
-  z-index: 1;
   & svg {
     display: block;
     width: calc(var(--mark) * 0.7);
     height: calc(var(--mark) * 0.7);
   }
-}
-header a:hover {
-  color: var(--text-color-kumo-subtle);
-}
-header a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -4px;
+  &:hover {
+    color: var(--text-color-kumo-subtle);
+  }
+  &:focus-visible {
+    outline-offset: -4px;
+  }
 }
 
 /* The line box is exactly the height of the k, 0.74em, so its bottom edge is the baseline.
@@ -193,9 +223,71 @@ section {
   h1 span {
     animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
+
+  .name span {
+    transition: transform 0.2s cubic-bezier(0.5, 0, 0.75, 0);
+  }
+  .home:is(:hover, :focus-visible) .name span {
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 18ms + 80ms);
+  }
+
+  /* The mark is four slabs. Each lifts further than the one below, then they land bottom first. */
+  .mark path {
+    --slab: 0;
+    animation: stack 0.7s calc(0.5s + var(--slab) * 45ms);
+    &:nth-child(3) {
+      --slab: 1;
+    }
+    &:nth-child(2) {
+      --slab: 2;
+    }
+    &:nth-child(1) {
+      --slab: 3;
+    }
+  }
+  /* Keeping the first name in the list stops the load animation replaying when the pointer leaves. */
+  .home:is(:hover, :focus-visible) .mark path {
+    animation:
+      stack 0.7s calc(0.5s + var(--slab) * 45ms),
+      restack 0.7s calc(var(--slab) * 45ms);
+  }
 }
 @keyframes rise {
   from {
     transform: translateY(110%);
+  }
+}
+@keyframes stack {
+  0% {
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  40% {
+    transform: translateY(calc(var(--slab) * -5px));
+    animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.5);
+  }
+  70% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  83% {
+    transform: translateY(calc(var(--slab) * -0.7px));
+    animation-timing-function: ease-in;
+  }
+}
+@keyframes restack {
+  0% {
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  40% {
+    transform: translateY(calc(var(--slab) * -5px));
+    animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.5);
+  }
+  70% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  83% {
+    transform: translateY(calc(var(--slab) * -0.7px));
+    animation-timing-function: ease-in;
   }
 }
