@@ -1,16 +1,17 @@
 {
   "name": "stacks.accountants",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "deploy": "vite build && cf deploy ./dist"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "astro build && cf deploy ./dist"
   },
   "devDependencies": {
+    "astro": "^7.5.4",
     "cf": "1.4.0",
-    "oscilloscope": "github:elithrar/oscilloscope#86a5dd76667c49f4350a8d36f1dc9c3d90ea7366",
-    "vite": "^8.4.6"
+    "oscilloscope": "github:elithrar/oscilloscope#86a5dd76667c49f4350a8d36f1dc9c3d90ea7366"
   }
 }
