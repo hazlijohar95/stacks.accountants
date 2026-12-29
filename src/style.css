@@ -59,12 +59,38 @@ p {
   margin: 0;
 }
 
+header {
+  grid-area: 1 / 1;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--mark);
+  margin: var(--pad) var(--pad) 0;
+}
 /* Six of the 64 units are padding on the left; pull the ink onto the margin. */
 .mark {
-  grid-area: 1 / 1;
   width: var(--mark);
   height: var(--mark);
-  margin: var(--pad) 0 0 calc(var(--pad) - var(--mark) * 6 / 64);
+  margin-left: calc(var(--mark) * -6 / 64);
+}
+header a {
+  /* Padding makes a 44px touch target; the negative margin keeps the text on the page margin. */
+  margin: -0.75rem;
+  padding: 0.75rem;
+  color: inherit;
+  font-size: clamp(0.9375rem, 1.2cqi, 1.25rem);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  position: relative;
+  z-index: 1;
+}
+header a:hover {
+  text-decoration-thickness: 2px;
+}
+header a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
 }
 
 /* No letter in the name has a descender: trim the line box to the baseline, then leave a 0.1em gap. */
