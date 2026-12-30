@@ -1,0 +1,92 @@
+---
+/** Three stacked areas. Sample figures, in thousands of ringgit. */
+const areas = [
+  { name: "People", tone: "#c9d3e8", line: "#6b83b8", at: [42, 43, 43, 45, 46, 46, 50, 52, 53, 55, 56, 58] },
+  { name: "Premises", tone: "#cdbcc4", line: "#7d5a69", at: [14, 14, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18] },
+  { name: "Software", tone: "#ccd6c3", line: "#6b8557", at: [5, 6, 6, 8, 9, 9, 11, 12, 14, 15, 17, 19] },
+];
+const [W, H, TOP] = [280, 150, 100];
+const x = (i: number) => (i / 11) * W;
+const y = (value: number) => H - (value / TOP) * H;
+const stacked = areas.map((area, k) => {
+  const under = (i: number) => areas.slice(k + 1).reduce((sum, { at }) => sum + (at[i] ?? 0), 0);
+  const top = area.at.map((value, i) => `${x(i).toFixed(1)} ${y(value + under(i)).toFixed(1)}`);
+  const bottom = area.at.map((_, i) => `${x(i).toFixed(1)} ${y(under(i)).toFixed(1)}`).reverse();
+  return { ...area, edge: `M${top.join("L")}`, shape: `M${top.join("L")}L${bottom.join("L")}Z` };
+});
+---
+
+<div class="panel" aria-hidden="true">
+  <p>Last 12 months, RM thousand</p>
+  <h4>Where the money goes</h4>
+  <div>
+    <ol class="mono">{[100, 75, 50, 25, 0].map((mark) => <li>{mark}</li>)}</ol>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+      {[0.25, 0.5, 0.75].map((at) => <path d={`M0 ${H * at}H${W}`} stroke="#efece6" vector-effect="non-scaling-stroke" />)}
+      {
+        stacked.map(({ shape, edge, tone, line }) => (
+          <>
+            <path d={shape} fill={tone} fill-opacity=".75" />
+            <path d={edge} fill="none" stroke={line} stroke-width="1.5" vector-effect="non-scaling-stroke" />
+          </>
+        ))
+      }
+    </svg>
+  </div>
+  <ul>{areas.map(({ name, line }) => <li><i style={`background:${line}`} />{name}</li>)}</ul>
+</div>
+
+<style>
+  .panel {
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 12px 28px -18px rgb(40 34 20 / 0.35);
+  }
+  p {
+    color: var(--muted);
+    font-size: 0.6875rem;
+  }
+  h4 {
+    margin: 0 0 0.75rem;
+    font-size: 1.0625rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  div div {
+    display: flex;
+    gap: 0.625rem;
+    height: 9rem;
+  }
+  ol {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 0.625rem;
+    line-height: 1;
+    text-align: right;
+  }
+  svg {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border-bottom: 1px solid #d8d4cb;
+  }
+  ul {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+  }
+  ul li {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 2px;
+  }
+</style>

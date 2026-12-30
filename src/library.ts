@@ -19,12 +19,26 @@ export const library = {
     source: code("reconcile.ts"),
     live: "/accounting#reconcile",
   },
+  coding: {
+    field: "accounting",
+    name: "Transaction coder",
+    line: "Turns a line of plain words into a journal entry, and says which word decided it.",
+    source: code("coding.ts"),
+    live: "/accounting#code",
+  },
+  prepaid: {
+    field: "accounting",
+    name: "Prepaid spreader",
+    line: "Spreads a cost over the months it covers, down to the last sen.",
+    source: code("prepaid.ts"),
+    live: "/accounting#prepaid",
+  },
   relief: {
     field: "tax",
     name: "Tax relief calculator",
     line: "Shows what each relief does to a Malaysian resident’s personal tax, with its limit quoted from the source.",
     source: code("relief.ts"),
-    live: "/tax#wallet",
+    live: "/tax#app",
   },
   firstDigits: {
     field: "audit",

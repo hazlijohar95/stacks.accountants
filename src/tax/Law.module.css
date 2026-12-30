@@ -14,19 +14,18 @@
   flex: none;
   height: 2.75rem;
   padding: 0 1.25rem;
-  border: 1.5px solid rgb(255 255 255 / 0.4);
+  border: 0;
   border-radius: 999px;
-  background: none;
+  background: #f3f4f6;
   font-weight: 500;
   transition: background-color 0.2s, color 0.2s;
 }
 .tabs button:hover {
-  border-color: #fff;
+  background: #e6e8ec;
 }
 .tabs button[aria-pressed="true"] {
-  border-color: #fff;
-  background: #fff;
-  color: #000;
+  background: #1f1f1f;
+  color: #fff;
 }
 .law figure {
   display: grid;
@@ -44,7 +43,7 @@
   }
 }
 .cap {
-  font-size: clamp(3.5rem, 9vw, 7.5rem);
+  font-size: clamp(3.5rem, 6.2vw, 5.5rem);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 0.9;
@@ -63,14 +62,14 @@
 }
 .law mark {
   background: none;
-  color: #ffb199;
+  color: #3f4ae0;
 }
 .law figcaption {
   grid-column: 2;
-  color: #a9adb8;
+  color: #6b6c73;
 }
 .law figcaption a {
-  color: #fff;
+  color: #1f1f1f;
   text-underline-offset: 0.2em;
 }
 @media (max-width: 48rem) {

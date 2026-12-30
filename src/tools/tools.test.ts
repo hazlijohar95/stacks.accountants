@@ -1,3 +1,5 @@
+import { codeLine } from "./coding.ts";
+import { spread } from "./prepaid.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import spending from "../data/spending.json" with { type: "json" };
@@ -98,4 +100,28 @@ test("relief: the rebate stops above its limit and never goes below zero", () =>
   assert.ok(assess(44_001, [], tax).tax > 600);
   assert.deepEqual(assess(12_000, [], tax), { chargeable: 3000, tax: 0 });
   assert.deepEqual(assess(5000, [2500], tax), { chargeable: 0, tax: 0 });
+});
+
+test("coding: finds the money and the account", () => {
+  assert.deepEqual(codeLine("Grab to client RM 23.40"), { text: "Grab to client", sen: 2340, debit: "Travel", credit: "Bank", because: "grab" });
+  assert.equal(codeLine("RM 1,200 office rent 2026")?.sen, 120000);
+  assert.equal(codeLine("Lunch for 4 86.50")?.sen, 8650);
+});
+test("coding: money in goes the other way round", () => {
+  const entry = codeLine("Received from customer 500");
+  assert.deepEqual([entry?.debit, entry?.credit], ["Bank", "Sales"]);
+});
+test("coding: matches whole words, and admits when it doesn't know", () => {
+  assert.equal(codeLine("Parental leave cover 100")?.debit, "Suspense");
+  assert.equal(codeLine("no amount here"), null);
+  assert.equal(codeLine(""), null);
+});
+test("prepaid: the parts add up and nothing is left at the end", () => {
+  for (const [sen, months] of [[1_950_000, 12], [100, 7], [1, 3]] as const) {
+    const parts = spread(sen, months, "2026-11");
+    assert.equal(parts.reduce((sum, part) => sum + part.sen, 0), sen);
+    assert.equal(parts.at(-1)?.left, 0);
+  }
+  assert.deepEqual(spread(300, 3, "2026-11").map(({ month }) => month), ["2026-11", "2026-12", "2027-01"]);
+  assert.throws(() => spread(100, 0, "2026-11"), RangeError);
 });

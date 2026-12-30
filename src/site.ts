@@ -18,8 +18,8 @@ export const fields: Field[] = [
     id: "accounting",
     name: "Accounting",
     line: "Close the books.",
-    summary: "Open source bank reconciliation that runs in your browser, on your own books.",
-    color: "#ffffff",
+    summary: "Open source tools for bookkeeping and the month-end close. They run in your browser, on your own books.",
+    color: "#1a1919",
   },
   {
     id: "tax",

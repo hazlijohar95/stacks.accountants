@@ -1,62 +1,278 @@
 ---
 import font from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import "@fontsource-variable/instrument-sans/wght.css";
+import Bento from "../audit/Bento.astro";
+import Contrast from "../audit/Contrast.astro";
+import Coverage from "../audit/Coverage";
 import Frame from "../audit/Frame.astro";
+import Glow from "../audit/Glow.astro";
 import Hero from "../audit/Hero.astro";
+import Sphere from "../audit/Sphere.astro";
+import { spending, statement } from "../audit/spending";
 import Workbench from "../audit/Workbench";
 import Field from "../layouts/Field.astro";
+import { repository } from "../site";
+
+const links = [
+  { href: "#population", label: "Population" },
+  { href: "#tests", label: "Tests" },
+  { href: "#coverage", label: "Coverage" },
+  { href: "#code", label: "Code" },
+];
+const reasons = [
+  { icon: "M4 19V9M10 19V5M16 19v-7M21 19H2", title: "Every ringgit counts", text: "Bigger lines have a bigger chance of being picked, so the money gets tested, not just the paperwork." },
+  { icon: "M4 12a8 8 0 0 1 14-5.300M20 12a8 8 0 0 1-14 5.300M18 3v4h-4M6 21v-4h4", title: "Repeatable by anyone", text: "A seed fixes the draw. Your reviewer types the same one and gets the same list." },
+  { icon: "M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5z", title: "Private by design", text: "There is no upload. The page does the sums and forgets them when you leave." },
+];
+const lines = ["Every sample can be drawn again", "No accounts, no uploads", "Read the method before you rely on it", "MIT licensed"];
+/** Small outlined squares that float round the last panel. */
+const squares = [
+  { x: 14, y: 14, r: 14 }, { x: 7, y: 42, r: -8 }, { x: 21, y: 54, r: -14 },
+  { x: 82, y: 16, r: 32 }, { x: 76, y: 50, r: 6 }, { x: 90, y: 60, r: 28 },
+];
 ---
 
-<Field id="audit" font={font}>
+<Field
+  id="audit"
+  font={font}
+  links={links}
+  quiet={{ href: repository, label: "GitHub" }}
+  main={{ href: "#tests", label: "Run a test" }}
+>
   <Hero />
+
+  <Frame id="population">
+    <div class="title">
+      <h2>Population: {spending.length.toLocaleString("en-MY")}</h2>
+      <p>Each dot is a line in <a href={statement.url}>{statement.title}</a>. The bright ones are the ones you’d test.</p>
+    </div>
+    <Sphere />
+    <ul class="reasons">
+      {
+        reasons.map(({ icon, title, text }) => (
+          <li>
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon} /></svg>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Frame>
 
   <Frame id="tests">
     <div class="title">
-      <h2>Two tests, running on real spending</h2>
+      <h2>Two tests, live on this page</h2>
       <p>Try them on the government’s figures, then on yours.</p>
     </div>
     <Workbench client:visible />
   </Frame>
+
+  <Frame>
+    <div class="title">
+      <h2>Why pick by seed</h2>
+      <p>“I chose a few big ones” is hard to defend twice.</p>
+    </div>
+    <Contrast />
+  </Frame>
+
+  <Frame id="coverage">
+    <div class="title">
+      <h2>Test only what you need to</h2>
+      <p>Choose how sure you want to be. The counts below are worked out live on all {spending.length.toLocaleString("en-MY")} lines.</p>
+    </div>
+    <Coverage client:visible />
+  </Frame>
+
+  <Frame id="code">
+    <div class="title">
+      <h2>Built to be checked</h2>
+      <p>An audit tool should survive an audit.</p>
+    </div>
+    <Bento />
+  </Frame>
+
+  <section class="last">
+    <Glow />
+    {squares.map(({ x, y, r }) => <i style={`left:${x}%;top:${y}%;rotate:${r}deg`} />)}
+    <div class="words">
+      <h2>Sign it because you tested it</h2>
+      <p>Free, open source and ready when your file is.</p>
+      <a href="#tests">Run a test for free</a>
+    </div>
+    <div class="belt">
+      {[0, 1].map((copy) => <ul aria-hidden={copy === 1 ? "true" : undefined}>{[...lines, ...lines].map((line, i) => <li aria-hidden={i >= lines.length ? "true" : undefined}>{line}</li>)}</ul>)}
+    </div>
+  </section>
+  <Fragment slot="small">
+    Confidence levels, tolerable misstatement and the names on the coverage grid are examples, not advice. Plan your sample with
+    your own firm’s method.
+  </Fragment>
 </Field>
 
 <style is:global>
   .audit:where(body) {
     --font: "Instrument Sans Variable";
     --paper: #fff;
-    --ink: #1f1d1b;
-    --muted: #67605a;
-    --line: #ebe5df;
-    --soft: #fdfaf7;
-    --accent: #cf430c;
-    --bar-fill: #f0672c;
-    --radius: 1rem;
-    --bar-line: 0;
-    --tab: #f6efe9;
-    --tab-hover: #f6efe9;
-    background: radial-gradient(#e9e1da 1px, transparent 1.2px) 0 0 / 14px 14px var(--paper);
-  }
-  .audit .frame {
-    background: var(--paper);
+    --ink: #262626;
+    --muted: #66615d;
+    --line: #ece8e4;
+    --soft: #fdf9f6;
+    --fill: #e85d24;
+    --accent: #c94713;
+    --bar-fill: #ef7a48;
+    --bar: rgb(255 255 255 / 0.88);
+    --bar-filter: blur(14px);
+    --bar-height: 4.5rem;
+    --bar-pad: 1.25rem;
+    --bar-size: 1rem;
+    --bar-weight: 500;
+    --bar-side: 1;
+    --bar-hover: #f7f1ec;
+    --button-radius: 99px;
+    --button-height: 2.375rem;
+    --button-pad: 0.8125rem;
+    --quiet-line: 1px solid var(--line);
+    --main: #c94713;
+    --main-ink: #fff;
+    --foot-edge: max(1.25rem, calc(50vw - 37.5rem));
+    background: radial-gradient(#ece5df 1px, transparent 1.2px) 0 0 / 12px 12px var(--paper);
   }
 </style>
 <style>
   .title {
     display: grid;
     justify-items: center;
-    gap: 0.75rem;
-    padding: 0 1.25rem clamp(2rem, 4vw, 3rem);
+    gap: 1.25rem;
+    padding: 0 1.25rem clamp(2rem, 4vw, 3.25rem);
     text-align: center;
   }
   h2 {
-    max-width: 18ch;
-    font-size: clamp(2.125rem, 4.6vw, 3.75rem);
+    font-size: clamp(2.25rem, 3.4vw, 3rem);
     font-weight: 500;
-    line-height: 1.02;
-    letter-spacing: -0.035em;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
   }
   .title p {
-    max-width: 34rem;
+    max-width: 38rem;
     color: var(--muted);
+    font-size: 1.1875rem;
+    line-height: 1.35;
+  }
+  .title a {
+    text-underline-offset: 0.2em;
+  }
+  .reasons {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .reasons li {
+    padding: 2rem;
+  }
+  .reasons li + li {
+    border-left: 1px solid var(--line);
+  }
+  .reasons h3 {
+    margin-top: 0.875rem;
     font-size: 1.125rem;
+    font-weight: 500;
+  }
+  .reasons p {
+    margin-top: 0.125rem;
+    color: var(--muted);
+    line-height: 1.25;
+  }
+  .last {
+    position: relative;
+    margin: 5.5rem 0.5rem 0.5rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--fill);
+    color: #fff;
+    text-align: center;
+  }
+  .last > i {
+    position: absolute;
+    width: 4.25rem;
+    height: 4.25rem;
+    border: 1px solid rgb(255 220 200 / 0.55);
+    background: rgb(255 255 255 / 0.07);
+    animation: float 9s ease-in-out infinite alternate;
+  }
+  .last > i:nth-of-type(even) {
+    animation-direction: alternate-reverse;
+  }
+  @keyframes float {
+    from {
+      translate: 0 -0.75rem;
+    }
+    to {
+      translate: 0 0.75rem;
+    }
+  }
+  .words {
+    position: relative;
+    padding: clamp(6rem, 9vw, 8rem) 1.25rem clamp(8rem, 13vw, 12rem);
+  }
+  .words p {
+    margin: 1.25rem 0 2.25rem;
+    font-size: 1.1875rem;
+    font-weight: 500;
+  }
+  .words a {
+    display: inline-flex;
+    align-items: center;
+    height: 3.125rem;
+    padding: 0 1.5625rem;
+    border-radius: 99px;
+    background: #fff;
+    color: #262626;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .belt {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    border-top: 1px solid rgb(255 220 200 / 0.6);
+    background: #d34d16;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .belt ul {
+    display: flex;
+    flex: none;
+    animation: slide 50s linear infinite;
+  }
+  @keyframes slide {
+    to {
+      translate: -100%;
+    }
+  }
+  .belt li {
+    padding: 1rem 1.75rem;
+  }
+  .belt li::before {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.75rem;
+    border: 1.5px solid;
+    content: "";
+  }
+  @media (max-width: 52rem) {
+    .reasons {
+      grid-template-columns: 1fr;
+    }
+    .reasons li + li {
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+    .last > i {
+      display: none;
+    }
   }
 </style>

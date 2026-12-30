@@ -30,7 +30,7 @@ def text(words, font, weight, x, baseline, size, tracking):
 
 mark = Path("src/logo.svg").read_text()
 mark = mark[mark.index(">") + 1 : mark.rindex("</svg>")]
-sky = base64.b64encode(subprocess.run(["magick", "src/tax/sky.webp", "-resize", "1200x750", "-quality", "88", "jpg:-"], check=True, capture_output=True).stdout).decode()
+sky = base64.b64encode(subprocess.run(["magick", "src/tax/sky.webp", "-resize", "1200x800", "-quality", "88", "jpg:-"], check=True, capture_output=True).stdout).decode()
 
 digits = [0] * 10
 for *_, sen in json.loads(Path("src/data/spending.json").read_text()):
@@ -48,11 +48,11 @@ for column in range(W // 12):
 
 pages = {
     "accounting": ("Close the books.", "geist", 400, -0.045, "#14130f", '<path fill="#e3f34b" d="M0 0h1200v630H0z"/>'),
-    "tax": ("File the return.", "host-grotesk", 500, -0.045, "#fff", f'<image href="data:image/jpeg;base64,{sky}" width="1200" height="750" y="-60"/>'),
+    "tax": ("File the return.", "host-grotesk", 500, -0.045, "#fff", f'<image href="data:image/jpeg;base64,{sky}" width="1200" height="800" y="-70"/>'),
     "audit": ("Test the numbers.", "instrument-sans", 500, -0.04, "#fff", f'<path fill="#d2450d" d="M0 0h1200v630H0z"/><g fill="#ffe9d6">{dots}</g>'),
 }
 for page, (line, font, weight, tracking, ink, ground) in pages.items():
-    top = 400 if page == "accounting" else 330
+    top = {"accounting": 400, "tax": 560, "audit": 330}[page]
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}">{ground}'
         f'<g fill="{ink}" color="{ink}"><g transform="translate({M - 9} {M - 12}) scale(1.4)">{mark}</g>'

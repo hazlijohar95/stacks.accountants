@@ -1,0 +1,71 @@
+---
+const rows = [
+  { who: "Syarikat Air", what: "Water", sum: "312.40" },
+  { who: "Pejabat Ku", what: "Rent", sum: "2,800.00" },
+  { who: "Kurier Laju", what: "Courier", sum: "186.50" },
+  { who: "Awan Hosting", what: "Software", sum: "1,625.00" },
+];
+const loop = [...rows, ...rows];
+---
+
+<div class="queue" aria-hidden="true">
+  <p><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 1v3M8 12v3M1 8h3M12 8h3M3 3l2 2M11 11l2 2M13 3l-2 2M5 11l-2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>Waiting for one yes</p>
+  <div class="window">
+    <ul>
+      {loop.map(({ who, what, sum }) => <li><i>{who[0]}</i><span>{who}</span><span>{what}</span><span class="mono">{sum}</span></li>)}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .queue > p {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    color: #4a69bb;
+    font-size: 0.875rem;
+  }
+  .window {
+    height: 13.5rem;
+    margin-top: 1rem;
+    overflow: hidden;
+    mask: linear-gradient(transparent, #000 12% 70%, transparent);
+  }
+  ul {
+    animation: climb 14s linear infinite;
+  }
+  @keyframes climb {
+    to {
+      translate: 0 -50%;
+    }
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto 1.4fr 1fr auto;
+    align-items: center;
+    gap: 0.625rem;
+    height: 2.75rem;
+    margin-bottom: 0.5rem;
+    padding: 0 1rem 0 0.75rem;
+    border-radius: 0.5rem;
+    background: #fff;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    box-shadow: 0 6px 14px -10px rgb(40 34 20 / 0.35);
+  }
+  li span:nth-of-type(2) {
+    color: var(--muted);
+  }
+  i {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.375rem;
+    background: var(--ink);
+    color: var(--lime);
+    font-size: 0.75rem;
+    font-style: normal;
+  }
+</style>

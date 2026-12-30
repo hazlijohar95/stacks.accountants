@@ -1,0 +1,224 @@
+---
+/** Every spending line is a dot. The ones the sample picked are lit. */
+import { sampleByValue } from "../tools/sample";
+import { spending } from "./spending";
+
+const usable = spending.filter(({ sen }) => sen > 0);
+const total = usable.reduce((sum, { sen }) => sum + sen, 0);
+const { picks } = sampleByValue(usable.map(({ sen }) => sen), { tolerable: total * 0.02, confidence: 0.95, seed: "2020" });
+const picked = new Set(picks.map(({ index }) => index));
+const covered = usable.reduce((sum, { sen }, i) => (picked.has(i) ? sum + sen : sum), 0) / total;
+const count = usable.length.toLocaleString("en-MY");
+---
+
+<dot-sphere data-count={usable.length} data-picks={JSON.stringify([...picked])}>
+  <canvas role="img" aria-label={`A turning sphere of ${count} dots, one for each spending line, with ${picks.length} lit`}></canvas>
+  <p class="left"><strong>{picks.length} of {count}</strong>Lines to test at 95% confidence. They carry {Math.round(covered * 100)}% of the money.</p>
+  <p class="right">The seed is 2020. Draw it again on any day and the same {picks.length} light up.</p>
+</dot-sphere>
+
+<script>
+  interface Dot {
+    x: number;
+    y: number;
+    z: number;
+    lit: boolean;
+  }
+  class DotSphere extends HTMLElement {
+    #stop = new AbortController();
+
+    connectedCallback() {
+      const canvas = this.querySelector("canvas");
+      const context = canvas?.getContext("2d");
+      const picks: unknown = JSON.parse(this.dataset.picks ?? "[]");
+      if (!canvas || !context || !Array.isArray(picks)) return;
+      const lit = new Set(picks.map(Number));
+      const count = Number(this.dataset.count);
+      // Evenly spaced round the sphere, in the order the statement prints them.
+      const dots = Array.from({ length: count }, (_, i): Dot => {
+        const y = 1 - (2 * (i + 0.5)) / count;
+        const round = Math.sqrt(1 - y * y);
+        const turn = i * Math.PI * (3 - Math.sqrt(5));
+        return { x: Math.cos(turn) * round, y, z: Math.sin(turn) * round, lit: lit.has(i) };
+      });
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      const { signal } = this.#stop;
+      let turn = 0.6;
+      let push = 0;
+      let drag: number | null = null;
+      let last = 0;
+      let frame = 0;
+      let visible = false;
+
+      const draw = () => {
+        const { clientWidth: width, clientHeight: height } = canvas;
+        const R = Math.min(width * 0.46, height * 0.66);
+        const [cx, cy] = [width / 2, R + 14];
+        const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+        const [ts, tc] = [Math.sin(-0.38), Math.cos(-0.38)];
+        const place = ({ x, y, z }: Omit<Dot, "lit">) => {
+          const [ax, az] = [x * cos + z * sin, z * cos - x * sin];
+          return { x: cx + ax * R, y: cy - (y * tc - az * ts) * R, depth: y * ts + az * tc };
+        };
+        context.clearRect(0, 0, width, height);
+        context.lineWidth = 1;
+        context.strokeStyle = "rgb(232 93 36 / 0.13)";
+        const ring = (point: (t: number) => Omit<Dot, "lit">) => {
+          context.beginPath();
+          let drawing = false;
+          for (let i = 0; i <= 90; i++) {
+            const at = place(point((i / 90) * Math.PI * 2));
+            if (at.depth < 0) drawing = false;
+            else if (drawing) context.lineTo(at.x, at.y);
+            else {
+              context.moveTo(at.x, at.y);
+              drawing = true;
+            }
+          }
+          context.stroke();
+        };
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI;
+          ring((t) => ({ x: Math.cos(t) * Math.cos(a), y: Math.sin(t), z: Math.cos(t) * Math.sin(a) }));
+        }
+        for (const y of [-0.6, -0.2, 0.2, 0.6]) {
+          const r = Math.sqrt(1 - y * y);
+          ring((t) => ({ x: Math.cos(t) * r, y, z: Math.sin(t) * r }));
+        }
+        context.beginPath();
+        context.arc(cx, cy, R, 0, Math.PI * 2);
+        context.stroke();
+
+        const front: { x: number; y: number; depth: number }[] = [];
+        for (const dot of dots) {
+          const at = place(dot);
+          if (dot.lit && at.depth > 0.05) front.push(at);
+          const near = (at.depth + 1) / 2;
+          const size = at.depth > 0 ? 2 + near * 1.7 : 1.4;
+          context.fillStyle = at.depth > 0 ? `rgb(232 93 36 / ${(0.2 + near * 0.55).toFixed(2)})` : "rgb(232 93 36 / 0.1)";
+          context.fillRect(at.x - size / 2, at.y - size / 2, size, size);
+        }
+        for (const { x, y, depth } of front) {
+          context.beginPath();
+          context.arc(x, y, 5 + depth * 7, 0, Math.PI * 2);
+          context.fillStyle = "rgb(232 93 36 / 0.14)";
+          context.fill();
+          context.beginPath();
+          context.arc(x, y, 2.2 + depth * 2, 0, Math.PI * 2);
+          context.fillStyle = "#d63c01";
+          context.fill();
+        }
+      };
+      const loop = (now: number) => {
+        const passed = Math.min(50, now - last);
+        last = now;
+        if (drag === null) {
+          turn += passed * 0.00012 + push;
+          push *= 0.94;
+        }
+        draw();
+        frame = visible && !still.matches ? requestAnimationFrame(loop) : 0;
+      };
+      const wake = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(loop);
+      };
+      const resize = new ResizeObserver(() => {
+        const ratio = Math.min(2, devicePixelRatio);
+        canvas.width = canvas.clientWidth * ratio;
+        canvas.height = canvas.clientHeight * ratio;
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        draw();
+      });
+      const seen = new IntersectionObserver(([entry]) => {
+        visible = entry?.isIntersecting ?? false;
+        if (visible) wake();
+      });
+      resize.observe(canvas);
+      seen.observe(this);
+      canvas.addEventListener("pointerdown", (event) => {
+        drag = event.clientX;
+        canvas.setPointerCapture(event.pointerId);
+      }, { signal });
+      canvas.addEventListener("pointermove", (event) => {
+        if (drag === null) return;
+        push = (event.clientX - drag) * -0.004;
+        turn += push;
+        drag = event.clientX;
+        if (still.matches) draw();
+      }, { signal });
+      for (const end of ["pointerup", "pointercancel"]) canvas.addEventListener(end, () => (drag = null), { signal });
+      still.addEventListener("change", wake, { signal });
+      signal.addEventListener("abort", () => {
+        cancelAnimationFrame(frame);
+        resize.disconnect();
+        seen.disconnect();
+      });
+    }
+    disconnectedCallback() {
+      this.#stop.abort();
+    }
+  }
+  customElements.define("dot-sphere", DotSphere);
+</script>
+
+<style>
+  dot-sphere {
+    position: relative;
+    display: block;
+  }
+  canvas {
+    display: block;
+    width: min(100%, 44rem);
+    height: clamp(21rem, 33vw, 29rem);
+    margin: 0 auto;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  canvas:active {
+    cursor: grabbing;
+  }
+  p {
+    --c: #e85d24;
+    position: absolute;
+    width: 15rem;
+    padding: 0.625rem 0.8125rem;
+    /* Dashed sides with solid corners. */
+    background:
+      linear-gradient(var(--c) 0 0) 0 0 / 14px 2px, linear-gradient(var(--c) 0 0) 0 0 / 2px 14px,
+      linear-gradient(var(--c) 0 0) 100% 0 / 14px 2px, linear-gradient(var(--c) 0 0) 100% 0 / 2px 14px,
+      linear-gradient(var(--c) 0 0) 0 100% / 14px 2px, linear-gradient(var(--c) 0 0) 0 100% / 2px 14px,
+      linear-gradient(var(--c) 0 0) 100% 100% / 14px 2px, linear-gradient(var(--c) 0 0) 100% 100% / 2px 14px,
+      repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 5px) 0 0 / 100% 1px,
+      repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 5px) 0 100% / 100% 1px,
+      repeating-linear-gradient(var(--c) 0 3px, transparent 3px 5px) 0 0 / 1px 100%,
+      repeating-linear-gradient(var(--c) 0 3px, transparent 3px 5px) 100% 0 / 1px 100%, rgb(255 255 255 / 0.94);
+    background-repeat: no-repeat;
+    color: var(--muted);
+    line-height: 1.25;
+  }
+  strong {
+    display: block;
+    color: var(--ink);
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+  .left {
+    top: 38%;
+    left: max(1rem, calc(50% - 23rem));
+  }
+  .right {
+    top: 28%;
+    right: max(1rem, calc(50% - 30rem));
+  }
+  @media (max-width: 56rem) {
+    dot-sphere {
+      padding-bottom: 1.5rem;
+    }
+    p {
+      position: static;
+      width: min(20rem, 100% - 2.5rem);
+      margin: 0.75rem auto 0;
+    }
+  }
+</style>

@@ -1,0 +1,111 @@
+---
+const rows = [
+  { who: "Seri Bakery", owed: "4,250", days: 12, tone: "#5fb27a" },
+  { who: "Anggun Studio", owed: "12,800", days: 34, tone: "#d3b944" },
+  { who: "Kilang Maju", owed: "31,400", days: 61, tone: "#df7a35" },
+  { who: "Teh & Co", owed: "2,150", days: 95, tone: "#b23c2c" },
+];
+---
+
+<div class="panel" aria-hidden="true">
+  <p>Who owes you</p>
+  <h4>Receivables by age</h4>
+  <table>
+    <thead><tr><th>Customer</th><th>RM</th><th>Days waiting</th></tr></thead>
+    <tbody>
+      {
+        rows.map(({ who, owed, days, tone }, i) => (
+          <tr>
+            <td><i>{who[0]}</i>{who}</td>
+            <td class="mono">{owed}</td>
+            <td>
+              {days} days
+              <span><b style={`width:${Math.min(100, days)}%;background:${tone};animation-delay:${i * 90}ms`} /></span>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .panel {
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 12px 28px -18px rgb(40 34 20 / 0.35);
+    font-size: 0.8125rem;
+  }
+  p,
+  th {
+    color: var(--muted);
+    font-size: 0.6875rem;
+    font-weight: 400;
+  }
+  h4 {
+    margin: 0 0 0.75rem;
+    font-size: 1.0625rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  table {
+    width: 100%;
+    border: 1px solid #efece6;
+    border-radius: 0.375rem;
+    border-spacing: 0;
+  }
+  th,
+  td {
+    padding: 0.5rem;
+    text-align: left;
+    white-space: nowrap;
+  }
+  tr > * + * {
+    border-left: 1px solid #efece6;
+  }
+  td {
+    border-top: 1px solid #efece6;
+  }
+  td:last-child {
+    width: 34%;
+    font-size: 0.6875rem;
+    color: var(--muted);
+  }
+  i {
+    display: inline-grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.5rem;
+    border-radius: 0.25rem;
+    background: #ece9e1;
+    font-size: 0.6875rem;
+    font-style: normal;
+  }
+  span {
+    display: block;
+    height: 3px;
+    margin-top: 0.25rem;
+    border-radius: 3px;
+    background: #efece6;
+  }
+  b {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+  }
+  @media (max-width: 24rem) {
+    .panel {
+      padding: 0.75rem;
+      font-size: 0.75rem;
+    }
+    th,
+    td {
+      padding: 0.5rem 0.375rem;
+    }
+    i {
+      display: none;
+    }
+  }
+</style>

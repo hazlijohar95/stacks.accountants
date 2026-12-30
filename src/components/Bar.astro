@@ -1,26 +1,30 @@
 ---
-import GitHub from "../github.svg";
 import Logo from "../logo.svg";
-import { fields, name, repository, type FieldId } from "../site";
+import type { Field } from "../site";
 
-interface Props {
-  current: FieldId;
+/** Each field is its own site, so the bar only links to places on the same page. */
+export interface Link {
+  href: string;
+  label: string;
 }
-const { current } = Astro.props;
+interface Props {
+  field: Field;
+  links: Link[];
+  quiet: Link;
+  main: Link;
+}
+const { field, links, quiet, main } = Astro.props;
 ---
 
 <header class="bar">
-  <a class="home" href="/" aria-label={`${name} home`}><Logo class="mark" aria-hidden="true" /></a>
-  <nav aria-label="Fields">
-    {
-      fields.map((field) => (
-        <a href={`/${field.id}`} aria-current={field.id === current ? "page" : undefined}>
-          {field.name}
-        </a>
-      ))
-    }
-  </nav>
-  <a class="repo" href={repository} aria-label="GitHub" title="GitHub"><GitHub aria-hidden="true" /></a>
+  <div>
+    <a class="home" href={`/${field.id}`}><Logo class="mark" aria-hidden="true" />{field.name}</a>
+    <nav aria-label="On this page">{links.map(({ href, label }) => <a href={href}>{label}</a>)}</nav>
+    <p>
+      <a class="quiet" href={quiet.href}>{quiet.label}</a>
+      <a class="main" href={main.href}>{main.label}</a>
+    </p>
+  </div>
 </header>
 
 <style>
@@ -29,54 +33,92 @@ const { current } = Astro.props;
     z-index: 10;
     top: 0;
     left: 0;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
     width: 100%;
-    height: calc(4rem + env(safe-area-inset-top));
-    padding: env(safe-area-inset-top) var(--pad) 0;
-    background: var(--bar, var(--paper));
+    padding-top: env(safe-area-inset-top);
+    background: var(--bar, transparent);
     color: var(--bar-ink, var(--ink));
-    border-bottom: var(--bar-line, 1px solid var(--line));
+    backdrop-filter: var(--bar-filter, none);
+  }
+  div {
+    display: flex;
+    align-items: center;
+    gap: var(--bar-gap, 1.75rem);
+    height: var(--bar-height, 4rem);
+    padding: 0 var(--bar-pad, var(--pad));
   }
   a {
     text-decoration: none;
+    white-space: nowrap;
   }
   .home {
-    justify-self: start;
-    margin-left: -0.25rem;
+    display: flex;
+    flex: var(--bar-side, none);
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: -0.375rem;
+    font-size: 1.1875rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
   }
   .mark {
     display: block;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.125rem;
+    height: 2.125rem;
   }
   nav {
     display: flex;
     gap: 0.25rem;
-    font-size: 0.9375rem;
-    font-weight: 500;
+    font-size: var(--bar-size, 0.875rem);
+    font-weight: var(--bar-weight, 400);
   }
   nav a {
-    padding: 0.625rem clamp(0.625rem, 2.2vw, 1rem);
-    border-radius: var(--tab-radius, 999px);
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--button-radius);
     transition: background-color 0.2s;
   }
   nav a:hover {
-    background: var(--tab-hover, var(--soft));
+    background: var(--bar-hover, rgb(0 0 0 / 0.05));
   }
-  nav a[aria-current] {
-    background: var(--tab, var(--soft));
-    color: var(--tab-ink, inherit);
+  p {
+    display: flex;
+    flex: var(--bar-side, none);
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-left: auto;
+    font-size: var(--bar-size, 0.875rem);
+    font-weight: var(--bar-weight, 400);
   }
-  .repo {
-    justify-self: end;
-    margin-right: -0.75rem;
-    padding: 0.75rem;
+  p a {
+    display: flex;
+    align-items: center;
+    height: var(--button-height, 2.125rem);
+    padding: 0 var(--button-pad, 1rem);
+    border-radius: var(--button-radius);
+    transition: background-color 0.2s, opacity 0.2s;
   }
-  .repo svg {
-    display: block;
-    width: 1.375rem;
-    height: 1.375rem;
+  p a:hover {
+    opacity: 0.85;
+  }
+  .quiet {
+    border: var(--quiet-line, 0);
+    background: var(--quiet, transparent);
+    color: var(--quiet-ink, inherit);
+  }
+  .main {
+    background: var(--main);
+    color: var(--main-ink);
+  }
+  @media (max-width: 56rem) {
+    nav {
+      display: none;
+    }
+    .home {
+      flex: none;
+    }
+  }
+  @media (max-width: 23rem) {
+    p .quiet {
+      display: none;
+    }
   }
 </style>

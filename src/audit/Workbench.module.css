@@ -34,7 +34,7 @@
   white-space: nowrap;
 }
 .switch button[aria-pressed="true"] {
-  background: var(--accent);
+  background: var(--fill);
   color: #fff;
 }
 .paste {
@@ -274,6 +274,10 @@
 }
 .tip b {
   font-weight: 600;
+}
+.chart button:first-child .tip {
+  left: 0;
+  translate: 0 0;
 }
 .chart button:last-child .tip {
   left: auto;

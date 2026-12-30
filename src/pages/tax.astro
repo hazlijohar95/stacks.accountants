@@ -4,93 +4,347 @@ import "@fontsource-variable/host-grotesk/wght.css";
 import tax from "../data/tax.json";
 import Field from "../layouts/Field.astro";
 import { library } from "../library";
-import { field } from "../site";
+import { repository } from "../site";
+import cards from "../tax/cards.webp";
+import dusk from "../tax/dusk.webp";
 import Law from "../tax/Law";
-import Wallet from "../tax/Wallet";
+import Phone from "../tax/Phone";
+import { ringgit } from "../tax/ringgit";
+import Shelf from "../tax/Shelf";
+import Sky from "../tax/Sky.astro";
+import { taxOn } from "../tools/relief";
 
-const { line } = field("tax");
+const facts = [
+  { big: tax.ya.replace("YA ", ""), small: "Rates and limits for this year of assessment" },
+  { big: tax.reliefs.length, small: "Reliefs you can switch on and off" },
+  { big: "100%", small: "Of limits shown with the words that set them" },
+  { big: "0", small: "Numbers that leave your browser" },
+];
+/** The bands most people meet, as cards. */
+const bands = tax.bands.slice(3, 8);
+const links = [
+  { href: "#app", label: "Calculator" },
+  { href: "#cards", label: "Reliefs" },
+  { href: "#law", label: "The law" },
+  { href: "#bands", label: "Bands" },
+];
 ---
 
-<Field id="tax" font={font}>
-  <section class="sky" id="wallet">
-    <Wallet client:load>
-      <h1>{line}</h1>
-      <p class="sub">Slide your income, pick the reliefs you qualify for and watch the tax move.</p>
-    </Wallet>
+<Field
+  id="tax"
+  font={font}
+  links={links}
+  quiet={{ href: repository, label: "GitHub" }}
+  main={{ href: "#app", label: "Try it" }}
+>
+  <Sky />
+
+  <section class="facts">
+    <p>Open source, and nothing to install</p>
+    <ul>{facts.map(({ big, small }) => <li class="rise"><strong>{big}</strong>{small}</li>)}</ul>
   </section>
 
-  <section class="law">
-    <h2>Every limit, quoted from its source.</h2>
+  <section class="full dusk" style={`background-image:url(${dusk.src})`}>
+    <div class="rise">
+      <h2>You earned it. Claim it.</h2>
+      <p>Books, check-ups, childcare, savings. A year of ordinary receipts can move your tax more than you’d think.</p>
+      <a class="pill" href="#app">See how much</a>
+    </div>
+  </section>
+
+  <section class="full shelf" id="cards" style={`background-image:url(${cards.src})`}>
+    <div>
+      <h2>Carry every relief</h2>
+      <p>Each one has a limit, and a section of the Act behind it.</p>
+    </div>
+    <Shelf client:visible />
+  </section>
+
+  <section class="app" id="app">
+    <h2>Watch your tax move</h2>
+    <p>Set your income, switch reliefs on, see every band fill.</p>
+    <Phone client:visible />
+  </section>
+
+  <section class="law" id="law">
+    <h2>Every limit, quoted from its source</h2>
     <Law client:visible />
-    <p class="note">
+  </section>
+
+  <section class="bands" id="bands">
+    <h2>Find your band</h2>
+    <p>You only pay the higher rate on the part inside it.</p>
+    <ul>
+      {
+        bands.map(({ from_rm, to_rm, rate_percent }) => (
+          <li class="rise">
+            <strong>{rate_percent}%</strong>
+            <span>{ringgit(from_rm)} to {to_rm && ringgit(to_rm)}</span>
+            <p>{ringgit(taxOn(from_rm, tax.bands))} of tax on everything below it.</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="last">
+    <h2>Know your number before you file</h2>
+    <a class="pill dark" href="#app">Try the calculator</a>
+    <p>
       For a resident individual, {tax.ya}. Rates come from <a href={tax.bandsSource.url}>the Income Tax Act 1967, Schedule 1</a>.
-      The RM 400 rebate up to RM 35,000 is included. Reliefs have conditions, so read the source or ask a tax agent before you file.
-      This is information, not advice. <a href={library.relief.source}>Read the code</a>.
+      The {ringgit(tax.rebate.rm)} rebate up to {ringgit(tax.rebate.upTo)} is included. Reliefs have conditions, so read the source or
+      ask a tax agent before you file. This is information, not advice. <a href={library.relief.source}>Read the code</a>.
     </p>
   </section>
+  <Fragment slot="small">The people in these photographs aren’t real. The pictures were made with AI.</Fragment>
 </Field>
 
 <style is:global>
   .tax:where(body) {
     --font: "Host Grotesk Variable";
     --paper: #fff;
-    --ink: #14151a;
-    --muted: #5b6172;
+    --ink: #1f1f1f;
+    --muted: #6b6c73;
     --line: #e4e7ef;
-    --soft: #f1f3f8;
-    --radius: 2rem;
+    --soft: #f3f4f6;
+    /* Everything lines up on a 1000px column. */
+    --edge: max(var(--pad), calc(50vw - 31.25rem));
     --bar-position: absolute;
-    --bar: transparent;
     --bar-ink: #fff;
-    --bar-line: 0;
-    --tab-hover: rgb(255 255 255 / 0.18);
-    --tab: #fff;
-    --tab-ink: #14151a;
+    --bar-height: 4.5rem;
+    --bar-pad: var(--edge);
+    --bar-size: 1rem;
+    --bar-weight: 500;
+    --bar-hover: rgb(255 255 255 / 0.16);
+    --button-radius: 99px;
+    --button-height: 2.625rem;
+    --button-pad: 1.5rem;
+    --main: #fff;
+    --main-ink: #000;
+    --foot: #191c1f;
+    --foot-ink: #fff;
+    --foot-muted: #9a9ca5;
+    --foot-edge: var(--edge);
+  }
+  .tax .bar {
+    padding-inline: 0;
+  }
+  .shelf-picker {
+    display: grid;
+    justify-items: center;
+    gap: 1.5rem;
+  }
+  .shelf-picker p {
+    padding: 0.75rem 1.5rem;
+    border-radius: 1.25rem;
+    background: rgb(10 10 12 / 0.5);
+    backdrop-filter: blur(16px);
+    text-align: center;
+    animation: rise 0.5s var(--ease);
+  }
+  .shelf-picker strong {
+    display: block;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+  .shelf-picker div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .shelf-picker button {
+    height: 2.75rem;
+    padding: 0 1.5rem;
+    border: 2px solid rgb(255 255 255 / 0.85);
+    border-radius: 99px;
+    background: rgb(20 20 24 / 0.55);
+    color: #fff;
+    font-weight: 500;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .shelf-picker button[aria-pressed="true"] {
+    background: #fff;
+    color: #000;
   }
 </style>
 <style>
-  .sky {
-    overflow: hidden;
-    min-height: 100svh;
-    padding-top: calc(5.5rem + env(safe-area-inset-top));
-    background: #2a5fd6 url("../tax/sky.webp") center bottom / cover;
-  }
-  h1 {
-    font-size: clamp(3.5rem, 8.4vw, 7.75rem);
+  h2 {
+    font-size: clamp(2.5rem, 3.7vw, 3.5rem);
     font-weight: 500;
-    line-height: 0.92;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    height: 2.75rem;
+    margin-top: 1.75rem;
+    padding: 0 1.5rem;
+    border-radius: 99px;
+    background: #fff;
+    color: #000;
+    font-weight: 500;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  .pill:hover {
+    opacity: 0.85;
+  }
+  .dark {
+    background: #1f1f1f;
+    color: #fff;
+  }
+  .facts {
+    padding: clamp(4rem, 9vw, 8rem) var(--edge);
+    text-align: center;
+  }
+  .facts > p {
+    color: var(--muted);
+  }
+  .facts ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.5rem 1.5rem;
+    margin-top: 3rem;
+  }
+  .facts li {
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  .facts strong {
+    display: block;
+    margin-bottom: 0.75rem;
+    font-size: clamp(3rem, 5vw, 4.25rem);
+    font-weight: 500;
+    line-height: 1;
     letter-spacing: -0.045em;
   }
-  .sub {
-    max-width: 26rem;
-    margin-top: 1.25rem;
-    font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+  .full {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding: clamp(5rem, 12svh, 8rem) var(--edge);
+    background: #000 center / cover;
+    color: #fff;
+    text-align: center;
+  }
+  .full p,
+  .app > p,
+  .bands > p {
+    max-width: 37rem;
+    margin: 1.25rem auto 0;
+    font-size: 1.125rem;
     font-weight: 500;
     line-height: 1.35;
   }
-  h2 {
-    max-width: 14ch;
-    font-size: clamp(2.5rem, 5.6vw, 5rem);
-    font-weight: 500;
-    line-height: 0.98;
-    letter-spacing: -0.04em;
+  .dusk {
+    background-position: 50% 100%;
+  }
+  .shelf {
+    justify-content: space-between;
+    padding-block: clamp(3.5rem, 8svh, 5rem) clamp(2.5rem, 6svh, 4rem);
+  }
+  .app {
+    overflow: hidden;
+    padding: clamp(5rem, 10vw, 8rem) var(--pad);
+    background: radial-gradient(60rem 40rem at 50% 62%, #1f2470, #0a0b20 55%, #000);
+    color: #fff;
+    text-align: center;
+  }
+  .app :global(astro-island) {
+    display: block;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
   }
   .law {
     display: grid;
-    gap: clamp(2rem, 4vw, 3.5rem);
-    padding: clamp(4.5rem, 10vw, 9rem) var(--edge);
-    background: #000;
-    color: #fff;
+    gap: clamp(2rem, 4vw, 3rem);
+    padding: clamp(5rem, 10vw, 9rem) var(--edge);
   }
   .law > * {
     min-width: 0;
   }
-  .note {
-    max-width: 46rem;
-    color: #a9adb8;
-    font-size: 0.9375rem;
+  .law h2 {
+    max-width: 14ch;
   }
-  .note a {
+  .bands {
+    padding: clamp(5rem, 9vw, 7.5rem) var(--edge);
+    background: #191c1f;
     color: #fff;
+    text-align: center;
+  }
+  .bands ul {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1.25rem;
+    margin-top: 3rem;
+    text-align: left;
+  }
+  .bands li {
+    display: flex;
+    flex-direction: column;
+    grid-column: span 2;
+    min-height: 15.5rem;
+    padding: 1.5rem;
+    border-radius: 1.25rem;
+    background: #000;
+    transition: background-color 0.25s;
+  }
+  .bands li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .bands li:hover {
+    background: linear-gradient(150deg, #3c47e0, #8d4fe8);
+  }
+  .bands strong {
+    font-size: 3.5rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .bands span {
+    margin-top: 0.5rem;
+    font-weight: 500;
+  }
+  .bands li p {
+    margin-top: auto;
+    color: #a5a7b0;
+    transition: color 0.25s;
+  }
+  .bands li:hover p {
+    color: #fff;
+  }
+  .last {
+    padding: clamp(5rem, 10vw, 8rem) var(--edge);
+    text-align: center;
+  }
+  .last p {
+    margin-top: 4rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    text-align: left;
+  }
+  .last p a {
+    color: var(--ink);
+  }
+  @media (max-width: 52rem) {
+    .facts ul {
+      grid-template-columns: 1fr 1fr;
+    }
+    .bands li:nth-child(n) {
+      grid-column: 1 / -1;
+      min-height: 11rem;
+    }
+    .shelf {
+      background-position: 12% 50%;
+    }
+    .dusk {
+      background-position: 38% 100%;
+    }
   }
 </style>

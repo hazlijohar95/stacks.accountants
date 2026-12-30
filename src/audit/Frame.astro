@@ -14,11 +14,14 @@ const { id } = Astro.props;
 <style>
   .frame {
     position: relative;
-    max-width: 76rem;
+    max-width: 75rem;
     margin: 0 auto;
     padding-top: clamp(4rem, 8vw, 7rem);
-    border: solid var(--line);
-    border-width: 0 1px 1px;
+    /* Dashed sides, a solid foot. */
+    background:
+      repeating-linear-gradient(var(--line) 0 18px, transparent 18px 32px) 0 0 / 1px 100% no-repeat,
+      repeating-linear-gradient(var(--line) 0 18px, transparent 18px 32px) 100% 0 / 1px 100% no-repeat, var(--paper);
+    border-bottom: 1px solid var(--line);
   }
   i {
     position: absolute;

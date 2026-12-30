@@ -1,0 +1,332 @@
+---
+/** The opening photograph fills the screen, then shrinks into a phone as you scroll. */
+import tax from "../data/tax.json";
+import { assess } from "../tools/relief";
+import cafe from "./cafe.webp";
+import garden from "./garden.webp";
+import { ringgit } from "./ringgit";
+import sky from "./sky.webp";
+
+const due = assess(96_000, [4000, 1800], tax).tax;
+const relief = (slug: string) => {
+  const found = tax.reliefs.find((candidate) => candidate.slug === slug);
+  if (!found) throw new Error(`No relief called ${slug}`);
+  return { ...found, section: /s\.\d+(\(\w+\))*/.exec(found.law)?.[0] };
+};
+const sides = [
+  { side: "left", photo: cafe, ...relief("lifestyle-relief") },
+  { side: "right", photo: garden, ...relief("parent-medical") },
+];
+---
+
+<sky-scene>
+  <div class="pin">
+    <div class="photo"><img src={sky.src} width={sky.width} height={sky.height} alt="" fetchpriority="high" /></div>
+    <div class="first">
+      <h1>Tax, taken lightly</h1>
+      <p>See what you owe, what you can claim and the law behind it. Free, open source, made for Malaysia.</p>
+      <a href="#app">Try your numbers</a>
+    </div>
+    <div class="second">
+      <h2>Your reliefs, reimagined</h2>
+      <p>Twelve ways to pay less, each with its limit and the words that set it.</p>
+      <a href="#app">Pick yours</a>
+    </div>
+    <div class="phone">
+      <p>Tax to pay · {tax.ya}</p>
+      <strong>{ringgit(due)}</strong>
+      <span>Reliefs</span>
+      <div class="note"><i>−</i><p><b>EPF, Lifestyle</b>RM 96,000 income</p><b>RM 5,800</b></div>
+    </div>
+    {
+      sides.map(({ side, photo, name, cap, section }) => (
+        <div class={`side ${side}`} style={`background-image:url(${photo.src})`}>
+          <p>{name}</p>
+          <strong>{ringgit(cap)}</strong>
+          <span>Up to</span>
+          <div class="note"><i>§</i><p><b>{section}</b>Income Tax Act 1967</p></div>
+        </div>
+      ))
+    }
+  </div>
+</sky-scene>
+
+<script>
+  /** Sets --p from 0 to 1 as the scene scrolls by. The styles do the rest. */
+  class SkyScene extends HTMLElement {
+    #stop = new AbortController();
+    connectedCallback() {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      let waiting = false;
+      const update = () => {
+        waiting = false;
+        const travel = this.offsetHeight - innerHeight;
+        const at = travel > 0 ? Math.min(1, Math.max(0, -this.getBoundingClientRect().top / travel)) : 0;
+        const p = Math.min(1, at * 1.25);
+        this.style.setProperty("--p", p.toFixed(4));
+        this.toggleAttribute("data-landed", p > 0.72);
+      };
+      const ask = () => {
+        if (waiting) return;
+        waiting = true;
+        requestAnimationFrame(update);
+      };
+      addEventListener("scroll", ask, { passive: true, signal: this.#stop.signal });
+      addEventListener("resize", ask, { signal: this.#stop.signal });
+      update();
+    }
+    disconnectedCallback() {
+      this.#stop.abort();
+    }
+  }
+  customElements.define("sky-scene", SkyScene);
+</script>
+
+<style>
+  sky-scene {
+    --p: 0;
+    /* The frame starts large and runs off the screen, then lands as a phone. */
+    --w0: min(25rem, 80vw);
+    --w1: min(17.5rem, 62vw);
+    --t0: 37svh;
+    --t1: 40svh;
+    --b0: 0svh;
+    --b1: 6svh;
+    --w: calc(var(--w0) + (var(--w1) - var(--w0)) * var(--p));
+    --x: calc(50% - var(--w) / 2);
+    display: block;
+    height: 230svh;
+    background: #fff;
+  }
+  .pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 34rem;
+    overflow: hidden;
+    color: #fff;
+  }
+  .photo {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: #2f6cb8;
+    clip-path: inset(calc(var(--t1) * var(--p)) calc(var(--x) * var(--p)) calc(var(--b1) * var(--p)) round calc(1.75rem * var(--p)));
+  }
+  .photo::after {
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(transparent, rgb(20 16 10 / 0.5));
+    content: "";
+  }
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    transform: translateY(calc(9svh * var(--p))) scale(calc(1.04 - 0.24 * var(--p)));
+  }
+  .first {
+    position: absolute;
+    z-index: 3;
+    top: 7.75rem;
+    left: var(--edge);
+    opacity: calc(1 - var(--p) * 3.5);
+    transform: translateY(calc(-6rem * var(--p)));
+  }
+  h1 {
+    font-size: clamp(3rem, 6.1vw, 5.75rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .first p {
+    max-width: 18.5rem;
+    margin-top: 1.75rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.33;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    height: 2.75rem;
+    margin-top: 2rem;
+    padding: 0 1.5rem;
+    border-radius: 99px;
+    background: #1f1f1f;
+    color: #fff;
+    font-weight: 500;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  a:hover {
+    opacity: 0.85;
+  }
+  .second {
+    position: absolute;
+    top: 11svh;
+    left: 0;
+    width: 100%;
+    padding: 0 var(--pad);
+    color: #1f1f1f;
+    text-align: center;
+    opacity: calc((var(--p) - 0.72) * 3.8);
+  }
+  /* Whichever words can't be seen can't be clicked or tabbed to either. */
+  sky-scene:not([data-landed]) .second,
+  [data-landed] .first {
+    visibility: hidden;
+  }
+  h2 {
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .second p {
+    margin-top: 1rem;
+    color: #55565c;
+    font-size: 1.125rem;
+  }
+  .second a {
+    margin-top: 1.25rem;
+  }
+  .phone,
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: absolute;
+    text-align: center;
+  }
+  .phone {
+    z-index: 2;
+    top: calc(var(--t0) + (var(--t1) - var(--t0)) * var(--p));
+    bottom: calc(-4rem + (var(--b1) + 4rem) * var(--p));
+    left: var(--x);
+    width: var(--w);
+    justify-content: flex-end;
+    padding-bottom: calc(5.25rem - 4.5rem * var(--p));
+    border: 3px solid rgb(255 255 255 / calc(0.72 - var(--p)));
+    border-radius: 1.75rem;
+    pointer-events: none;
+  }
+  .phone > p,
+  .side > p {
+    font-weight: 500;
+    font-size: 0.9375rem;
+  }
+  strong {
+    font-size: 3.25rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+  }
+  .phone strong {
+    font-size: calc(3.25rem - 0.75rem * var(--p));
+  }
+  span {
+    margin-top: 0.375rem;
+    padding: 0.625rem 1.375rem;
+    border-radius: 99px;
+    background: #fff;
+    color: #1f1f1f;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .note {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: calc(100% - 1.5rem);
+    margin-top: clamp(1.5rem, 11svh, 7.5rem);
+    padding: 0.75rem;
+    border-radius: 1rem;
+    background: #fff;
+    color: #1f1f1f;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: left;
+  }
+  .note p {
+    flex: 1;
+    color: #6b6c73;
+  }
+  .note b {
+    display: block;
+    color: #1f1f1f;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .note i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: #4a55e8;
+    color: #fff;
+    font-style: normal;
+  }
+  .side {
+    --in: clamp(0, (var(--p) - 0.45) * 2.2, 1);
+    top: calc(var(--t1) + 2svh);
+    bottom: calc(var(--b1) + 2svh);
+    left: calc(50% - 8.125rem);
+    justify-content: flex-end;
+    width: 16.25rem;
+    padding-bottom: 0.75rem;
+    border-radius: 1.75rem;
+    background: #111 center / cover;
+    opacity: var(--in);
+    transform: translateX(calc(var(--way) * (19.5rem + 14rem * (1 - var(--in)))));
+  }
+  .side strong {
+    font-size: 2.25rem;
+  }
+  .left {
+    --way: -1;
+  }
+  .right {
+    --way: 1;
+  }
+  @media (max-width: 62rem) {
+    .side {
+      transform: translateX(calc(var(--way) * (17rem + 10rem * (1 - var(--in)))));
+    }
+  }
+  @media (max-width: 40rem) {
+    sky-scene {
+      --t0: 47svh;
+    }
+    .first {
+      top: 5.5rem;
+      right: var(--pad);
+    }
+    .first p {
+      margin-top: 1rem;
+    }
+    .first a {
+      margin-top: 1.25rem;
+    }
+    /* The picture sits lower and its sky carries on up, so the words stay off the face. */
+    .photo {
+      background: #274d8a;
+    }
+    .photo img {
+      position: absolute;
+      bottom: 0;
+      height: 80%;
+      object-position: 50% 0;
+      mask: linear-gradient(transparent, #000 22%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    sky-scene {
+      height: 100svh;
+    }
+  }
+</style>

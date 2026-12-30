@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { parseLines, reconcile, type Item, type Line, type Reason } from "../tools/reconcile";
 import { ledgerLines, statementLines } from "./books";
+import { money } from "./money";
 import css from "./Reconcile.module.css";
 
-const money = (sen: number) =>
-  `${sen < 0 ? "−" : ""}${(Math.abs(sen) / 100).toLocaleString("en-MY", { minimumFractionDigits: 2 })}`;
 const day = (date: string) =>
   new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
