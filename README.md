@@ -5,11 +5,20 @@ Open source tools for accounting, tax and audit.
 ```sh
 pnpm install
 pnpm dev
+pnpm check        # types and tests
 pnpm run deploy   # build, then publish to Cloudflare
 ```
 
-Design tokens come from [Oscilloscope](https://github.com/elithrar/oscilloscope). Type is [OpenMono](https://openmono.com), under the [SIL Open Font License](src/fonts/OFL.txt).
+## What's here
+
+- `src/tools`: the tools the pages run, as plain TypeScript with no dependencies. Bank reconciliation, the first-digit test, the sample picker and Malaysian personal tax.
+- `src/library.ts`: the tools the site lists. Add one here and it reaches the page data and `llms.txt`.
+- `src/accounting`, `src/tax`, `src/audit`: the parts of each page.
+- `src/data`: `spending.json` holds lines from Malaysia’s 2020 federal statement, each with its page number. `tax.json` holds the reliefs, each with the sentence that states its limit and a link to where it was published.
+- `scripts/og.py` and `scripts/sky.py`: draw the pictures.
+
+Design tokens on the home page come from [Oscilloscope](https://github.com/elithrar/oscilloscope). Type is [OpenMono](https://openmono.com), under the [SIL Open Font License](src/fonts/OFL.txt), with Geist, Host Grotesk and Instrument Sans, also under the SIL Open Font License.
 
 ## License
 
-[MIT](LICENSE). The OpenMono font files keep their own licence.
+[MIT](LICENSE). The fonts keep their own licence, and the tax relief data is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

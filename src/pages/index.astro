@@ -1,15 +1,13 @@
 ---
-import GitHub from "../github.svg";
-import Logo from "../logo.svg";
 import wordmarkFont from "../fonts/OpenMono-SemiBold-latin.woff2?url";
+import GitHub from "../github.svg";
+import Page from "../layouts/Page.astro";
+import Logo from "../logo.svg";
 import { fields, name, repository, statement, tagline } from "../site";
-import "../style.css";
+import "../styles/home.css";
 
-const title = `${name} · ${tagline}`;
 const description = `${tagline}. ${statement}`;
 const home = new URL("/", Astro.site).href;
-const socialImage = new URL("/og.png", Astro.site).href;
-
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
@@ -36,60 +34,40 @@ const structuredData = {
 };
 ---
 
-<!doctype html>
-<html lang="en" data-theme="oscilloscope">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#143dcd" />
-    <link rel="canonical" href={home} />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <meta name="apple-mobile-web-app-title" content="stacks" />
-    <link rel="describedby" type="text/plain" href="/llms.txt" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={home} />
-    <meta property="og:site_name" content={name} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={statement} />
-    <meta property="og:image" content={socialImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="The stacks.accountants sigma mark in white on cobalt blue. Its double underline runs off the right edge and carries the name and the line: Open source tools for accounting, tax and audit."
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href={wordmarkFont} as="font" type="font/woff2" crossorigin />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-  </head>
-  <body class="osc-display">
-    <main>
-      <header>
-        <a class="home" href="/" aria-label={name}>
-          <Logo class="mark" aria-hidden="true" />
-          <span class="name" aria-hidden="true">
-            {[...name].map((letter, i) => <span style={`--i:${i}`}>{letter}</span>)}
-          </span>
-        </a>
-        <a class="repo" href={repository} aria-label="GitHub" title="GitHub"><GitHub aria-hidden="true" /></a>
-      </header>
-      <h1><span>stacks</span></h1>
-      <p class="statement">{statement}</p>
-      <div class="fields">
-        {
-          fields.map((field) => (
-            <section>
-              <h2>{field.name}</h2>
-              <p>{field.line}</p>
-            </section>
-          ))
-        }
-      </div>
-    </main>
-  </body>
-</html>
+<Page
+  title={`${name} · ${tagline}`}
+  description={description}
+  path="/"
+  color="#143dcd"
+  image={{
+    src: "/og.png",
+    alt: "The stacks.accountants sigma mark in white on cobalt blue. Its double underline runs off the right edge and carries the name and the line: Open source tools for accounting, tax and audit.",
+  }}
+  font={wordmarkFont}
+  theme="osc-display"
+  structuredData={structuredData}
+>
+  <main>
+    <header>
+      <a class="home" href="/" aria-label={name}>
+        <Logo class="mark" aria-hidden="true" />
+        <span class="name" aria-hidden="true">
+          {[...name].map((letter, i) => <span style={`--i:${i}`}>{letter}</span>)}
+        </span>
+      </a>
+      <a class="repo" href={repository} aria-label="GitHub" title="GitHub"><GitHub aria-hidden="true" /></a>
+    </header>
+    <h1><span>stacks</span></h1>
+    <p class="statement">{statement}</p>
+    <div class="fields">
+      {
+        fields.map((field) => (
+          <a class:list={["field", field.id]} href={`/${field.id}`}>
+            <h2>{field.name}</h2>
+            <p>{field.line}</p>
+          </a>
+        ))
+      }
+    </div>
+  </main>
+</Page>

@@ -1,0 +1,99 @@
+/* Shared by the accounting, tax and audit pages. Each page sets these on its own theme class:
+   --font, --paper, --ink, --muted, --line, --accent, --on-accent, --soft, --radius. */
+@import "./open-mono.css";
+@import "./transition.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  overscroll-behavior: none;
+}
+body {
+  --mono: "OpenMono", "SFMono-Regular", Consolas, monospace;
+  --pad: max(clamp(1.25rem, 4vw, 4rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  /* The side of the 76rem column that sections line up on. */
+  --edge: max(var(--pad), calc(50vw - 38rem));
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+a {
+  color: inherit;
+}
+button,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+code,
+.mono {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

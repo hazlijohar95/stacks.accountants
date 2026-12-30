@@ -1,0 +1,209 @@
+{
+  "ya": "YA 2026",
+  "bands": [
+    {
+      "from_rm": 0,
+      "to_rm": 5000,
+      "rate_percent": 0
+    },
+    {
+      "from_rm": 5000,
+      "to_rm": 20000,
+      "rate_percent": 1
+    },
+    {
+      "from_rm": 20000,
+      "to_rm": 35000,
+      "rate_percent": 3
+    },
+    {
+      "from_rm": 35000,
+      "to_rm": 50000,
+      "rate_percent": 6
+    },
+    {
+      "from_rm": 50000,
+      "to_rm": 70000,
+      "rate_percent": 11
+    },
+    {
+      "from_rm": 70000,
+      "to_rm": 100000,
+      "rate_percent": 19
+    },
+    {
+      "from_rm": 100000,
+      "to_rm": 400000,
+      "rate_percent": 25
+    },
+    {
+      "from_rm": 400000,
+      "to_rm": 600000,
+      "rate_percent": 26
+    },
+    {
+      "from_rm": 600000,
+      "to_rm": 2000000,
+      "rate_percent": 28
+    },
+    {
+      "from_rm": 2000000,
+      "to_rm": null,
+      "rate_percent": 30
+    }
+  ],
+  "bandsSource": {
+    "title": "Income Tax Act 1967 (Act 53), updated text as at 1 January 2026, Schedule 1 Part I",
+    "url": "https://lom.agc.gov.my/ilims/upload/portal/akta/outputaktap/3345910_BI/Act%2053%20(Online%202026).pdf"
+  },
+  "rebate": {
+    "rm": 400,
+    "upTo": 35000,
+    "law": "ITA 1967 s.6A(2)(a)"
+  },
+  "self": {
+    "slug": "self-relief",
+    "name": "You",
+    "cap": 9000,
+    "law": "ITA 1967 s.46(1)(a)",
+    "who": "Any individual resident in Malaysia for YA 2026 who has total income and is assessed in their own name.",
+    "quote": "Paragraph 46(1)(a) of the ITA provides that a deduction of RM9,000 is allowed to every individual who has total income and is assessed in his own name.",
+    "title": "LHDN Public Ruling No. 5/2026, Taxation of a Resident Individual Part I (4 Nov 2026), para 6.1",
+    "url": "https://www.hasil.gov.my/wp-content/uploads/20261104-PR-5_Taxation-Of-A-Resident-Individualpart-I-Gifts-Or-Contributions-And-Allowable-Deductions.pdf",
+    "accessed": "2026-12-07"
+  },
+  "reliefs": [
+    {
+      "slug": "lifestyle-relief",
+      "name": "Lifestyle",
+      "cap": 2500,
+      "law": "ITA 1967 s.46(1)(p)",
+      "who": "Resident individual, for items used by self, spouse or child. The deduction is claimed by whoever paid, with receipts. If you elect joint assessment, your spouse's spending is deemed spent by the assessed spouse (s.46(3)).",
+      "quote": "as evidenced by receipts issued in respect of the purchase or payment, as the case may be, and the total deduction under this paragraph is subject to a maximum amount of two thousand five hundred ringgit;",
+      "title": "Income Tax Act 1967 (Act 53), s.46(1)(p), closing words",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/Income-Tax-Act-1967-online-version-as-at-1-January-2026.pdf",
+      "accessed": "2026-12-07"
+    },
+    {
+      "slug": "epf-contributions",
+      "name": "EPF",
+      "cap": 4000,
+      "law": "ITA 1967 s.49(1)(b), (1)(c), (1A)(aa), (2)",
+      "who": "A resident individual who is an employee, a self-employed person within the EPF Act 1991, or a pensionable officer under the Pensions Act 1980, and who makes mandatory or voluntary contributions to EPF or another approved scheme (other than PRS). Contributions to a widow, widower and orphan's pension scheme under written law (s.49(1)(c)) fall under the same RM4,000.",
+      "quote": "not exceeding four thousand ringgit, in respect of any voluntary or obligatory contribution to approved scheme (other than a private retirement scheme) made or suffered by that individual who is an employee or a self-employed person within the meaning of the Employees Provident Fund Act 1991 [Act 452], or a pensionable officer within the meaning of section 2 of the Pensions Act 1980;",
+      "title": "Income Tax Act 1967, updated text as at 1 January 2026, s.49(1)(b)",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/Income-Tax-Act-1967-online-version-as-at-1-January-2026.pdf",
+      "accessed": "2026-12-07"
+    },
+    {
+      "slug": "life-insurance-takaful",
+      "name": "Life insurance",
+      "cap": 3000,
+      "law": "ITA 1967 s.49(1)(a), (3), (3A), (5)",
+      "who": "A resident individual who pays premiums on a life insurance policy or family takaful certificate contracted on their own life, their spouse's life, joint lives, or from YA 2026 their child's life. The child must be unmarried and under 18, or 18 and above in full-time education or articles/indentures, or disabled (no age limit). The policy must secure a capital sum or deferred annuity on death, with an insurer or takaful operator (overseas insurers without a Malaysian branch are accepted).",
+      "quote": "not exceeding three thousand ringgit, in respect of premium paid by that individual for any insurance or any voluntary contribution made by that individual to the Employees Provident Fund or for both; ... (3A) A deduction under subsection (1) shall be allowed where an insurance under subsection (3) is contracted for by an individual on the life of the child of the individual.",
+      "title": "Income Tax Act 1967, updated text as at 1 January 2026, s.49(1)(a) and (3A)",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/Income-Tax-Act-1967-online-version-as-at-1-January-2026.pdf",
+      "accessed": "2026-12-07"
+    },
+    {
+      "slug": "education-medical-insurance",
+      "name": "Medical insurance",
+      "cap": 4000,
+      "law": "ITA 1967 s.49(1B), (4), (5); s.50(2)",
+      "who": "A resident individual who pays premiums for education or medical insurance contracted for themselves, their spouse or child. From YA 2026 a child means unmarried and under 18, 18 and above in full-time education, or disabled. Medical policies must cover treatment from disease, accident or disability, for 12 months or more. Education policies must have the child as beneficiary, with maturity payable when the child is 13 to 25. Under joint assessment the couple shares one RM4,000.",
+      "quote": "Subsection 49(1B) of the ITA provides that a deduction of up to RM4,000 (increase from RM3,000 effective from YA 2025) can be allowed to an individual for premiums paid for insurance on education or for medical benefits. ... Effective from YA 2026, children who are insured for the purpose of individual income tax relief on the payment of education insurance and medical insurance premiums are referred to in subsection 48(9) of the ITA.",
+      "title": "LHDN Public Ruling No. 5/2026, para 6.22.1 and 6.22.3",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/20261104-PR-5_Taxation-Of-A-Resident-Individualpart-I-Gifts-Or-Contributions-And-Allowable-Deductions.pdf",
+      "accessed": "2026-12-07"
+    },
+    {
+      "slug": "parent-medical",
+      "name": "Parents’ care",
+      "cap": 8000,
+      "law": "ITA 1967 s.46(1)(c)",
+      "who": "A resident individual who pays these expenses for natural parents (or foster parents if adopted) or grandparents (parents of your parents). The parents/grandparents must be resident in Malaysia, treatment and care must be provided in Malaysia, and a doctor registered with the Malaysian Medical Council (or dentist with the Malaysian Dental Council) must certify that their condition needs the treatment, examination, special needs or carer. The carer cannot be you, your spouse or your child.",
+      "quote": "Paragraph 46(1)(c) of the ITA provides that a deduction up to a maximum of RM8,000 is allowed to an individual on the expenses incurred by him for the medical treatment, dental treatment, complete medical examination, special needs or carer for his parents and grandparents. ... Parents refer to natural parents or foster parents where the individual is an adopted child. Meanwhile, grandparents refer to the parents of an individual's parents.",
+      "title": "LHDN Public Ruling No. 5/2026, para 6.2.1-6.2.2",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/20261104-PR-5_Taxation-Of-A-Resident-Individualpart-I-Gifts-Or-Contributions-And-Allowable-Deductions.pdf",
+      "accessed": "2026-12-07"
+    },
+    {
+      "slug": "education-fees-self",
+      "name": "Your studies",
+      "cap": 7000,
+      "law": "ITA 1967 s.46(1)(f)",
+      "who": "Resident individual paying fees for their own study at an institution or professional body in Malaysia recognised by the Government or approved by the Minister. Below Masters, the field must be law, accounting, Islamic finance (approved by BNM or SC), technical, vocational, industrial, scientific or technology. Masters and Doctorate: any field.",
+      "quote": "Paragraph 46(1)(f) of the ITA provides that a deduction of up to RM7,000 is allowed to the individual on the fees expended by that individual for any field of study undertaken by him",
+      "title": "LHDN Public Ruling No. 5/2026, para 6.5.1",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/20261104-PR-5_Taxation-Of-A-Resident-Individualpart-I-Gifts-Or-Contributions-And-Allowable-Deductions.pdf",
+      "accessed": "2026-12-07"
+    },
+    {
+      "slug": "sspn-net-savings",
+      "name": "SSPN savings",
+      "cap": 8000,
+      "law": "ITA 1967 s.46(1)(k)",
+      "who": "A parent or guardian who deposits into an SSPN account for their child (opened for a child aged 18 and below and kept until 29). The relief is available for YA 2025 to YA 2027. Married couples assessed separately: only one of you can claim. Divorced parents can each claim up to RM8,000. The cap is RM8,000 however many children you have.",
+      "quote": "an amount limited to a maximum of eight thousand ringgit deposited for each basis year for the years of assessment 2025, 2026 and 2027 by that individual for his child into the Skim Simpanan Pendidikan Nasional account established under the Perbadanan Tabung Pendidikan Tinggi Nasional Act 1997 [Act 566]",
+      "title": "Income Tax Act 1967, updated text as at 1 January 2026, s.46(1)(k)",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/Income-Tax-Act-1967-online-version-as-at-1-January-2026.pdf",
+      "accessed": "2026-12-07"
+    },
+    {
+      "slug": "prs-deferred-annuity",
+      "name": "Private pension",
+      "cap": 3000,
+      "law": "ITA 1967 s.49(1D), (1E), (3); s.50(2)",
+      "who": "Any resident individual who contributes to a PRS approved by the Securities Commission or pays premiums for a deferred annuity on their own or their spouse's life. The PRS deduction runs from YA 2012 to YA 2030. Under joint assessment the couple shares one RM3,000.",
+      "quote": "Subsection 49(1D) of the ITA provides that a deduction not exceeding RM3,000 can be claimed by an individual who has - (a) paid premiums for a deferred annuity; or (b) made or suffered the making of a contribution to a private retirement scheme approved by the Securities Commission. The deduction claim period for payments made for private retirement schemes is from the YA 2012 to the YA 2030.",
+      "title": "LHDN Public Ruling No. 5/2026, para 6.23",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/20261104-PR-5_Taxation-Of-A-Resident-Individualpart-I-Gifts-Or-Contributions-And-Allowable-Deductions.pdf",
+      "accessed": "2026-12-07"
+    },
+    {
+      "slug": "childcare-fees",
+      "name": "Childcare",
+      "cap": 3000,
+      "law": "ITA 1967 s.46(1)(r), as substituted by Finance Act 2025 (Act 874) s.6(a)(iv), effective YA 2026",
+      "who": "A parent who pays fees for their own child to: (i) a TASKA registered under the Child Care Centre Act 1984 or a TADIKA registered under the Education Act 1996, for a child aged 6 and below; or (ii) a care centre (day care or transit centre) registered with JKM under the Care Centres Act 1993, for a child aged 12 and below. The RM3,000 cap is per taxpayer regardless of number of children. A husband and wife assessed separately: only one of them can claim. Divorced parents who each pay can each claim up to RM3,000.",
+      "quote": "(r) an amount limited to a maximum of three thousand ringgit expended or deemed to have been expended under subsection (3) in that basis year by the individual on the amount expended for the payment of child care fees to— (i) a child care centre registered under the Child Care Centre Act 1984 [Act 308] or a kindergarten registered under the Education Act 1996 [Act 550] for a child of the individual aged six years and below; or (ii) a care centre registered under the Care Centres Act 1993 [Act 506] for a child of the individual aged twelve years and below: Provided that— (a) where a wife living together with her husband is assessed separately for that year, the deduction under this paragraph shall only be allowed either to the husband or to the wife; (b) the claim is evidenced by a receipt issued by the child care centre, kindergarten or care centre; and (c) the maximum amount of deduction under this paragraph shall apply notwithstanding that the individual may have more than one child;",
+      "title": "Income Tax Act 1967, updated text as at 1 January 2026, s.46(1)(r)",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/Income-Tax-Act-1967-online-version-as-at-1-January-2026.pdf",
+      "accessed": "2026-12-07"
+    },
+    {
+      "slug": "sports-lifestyle-relief",
+      "name": "Sports",
+      "cap": 1000,
+      "law": "ITA 1967 s.46(1)(u)",
+      "who": "Resident individual, for own use or for spouse, child or parents. Parents must be resident in Malaysia. Gym/training must be provided by a club or society registered with the Commissioner of Sports or a company incorporated under the Companies Act 2016 to run sports listed under the Sports Development Act 1997.",
+      "quote": "(u) an amount limited to a maximum of one thousand ringgit expended or deemed expended under subsection (3) in that basis year by that individual— (i) for the purchase of sports equipment for any sports activity as defined under the Sports Development Act 1997 [Act 576] (excluding motorized two-wheel bicycles); (ii) for the payment of rental or entrance fee to any sports facility; (iii) for the payment of registration fee for any sports competition where the organizer is approved and licensed by the Commissioner of Sports under the Sports Development Act 1997; and (iv) for the payment of fees for gym membership or sports training",
+      "title": "Income Tax Act 1967 (Act 53), s.46(1)(u)",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/Income-Tax-Act-1967-online-version-as-at-1-January-2026.pdf",
+      "accessed": "2026-12-07"
+    },
+    {
+      "slug": "ev-charging-composting-cctv-relief",
+      "name": "Green home",
+      "cap": 2500,
+      "law": "ITA 1967 s.46(1)(v) and s.46(1A)",
+      "who": "Resident individual, for household or own-vehicle use, not for business. The receipt must be in the claimant's name.",
+      "quote": "Paragraph 46(1)(v) of the ITA provides that a deduction of up to RM2,500 can be claimed by an individual for electric vehicle charging facility fees and purchase of domestic food waste composting machine for household use.",
+      "title": "LHDN Public Ruling No. 5/2026, para 6.16",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/20261104-PR-5_Taxation-Of-A-Resident-Individualpart-I-Gifts-Or-Contributions-And-Allowable-Deductions.pdf",
+      "accessed": "2026-12-07"
+    },
+    {
+      "slug": "tourism-attraction-entrance-fees",
+      "name": "Days out",
+      "cap": 1000,
+      "law": "ITA 1967 s.46(1)(sa)",
+      "who": "Resident individual who pays the entrance fee and has a receipt. Spending by a spouse is deemed spent by the assessed spouse under joint assessment (s.46(3) lists paragraph (sa)).",
+      "quote": "(sa) an amount limited to a maximum of one thousand ringgit expended or deemed to have been expended under subsection (3) in that basis year by the individual as evidenced by a receipt on the amount expended for the payment of entrance fee to a tourist attraction, or for a cultural and arts programme;",
+      "title": "Income Tax Act 1967 (Act 53), s.46(1)(sa)",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/Income-Tax-Act-1967-online-version-as-at-1-January-2026.pdf",
+      "accessed": "2026-12-07"
+    }
+  ]
+}

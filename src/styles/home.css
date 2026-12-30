@@ -1,24 +1,6 @@
 @import "oscilloscope/theme.css";
-
-/* The metric overrides pin the baseline, which the h1 line height below relies on. */
-@font-face {
-  font-family: "OpenMono";
-  src: url("./fonts/OpenMono-Regular-latin.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-  ascent-override: 96.5%;
-  descent-override: 22%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "OpenMono";
-  src: url("./fonts/OpenMono-SemiBold-latin.woff2") format("woff2");
-  font-weight: 600;
-  font-display: swap;
-  ascent-override: 96.5%;
-  descent-override: 22%;
-  line-gap-override: 0%;
-}
+@import "./open-mono.css";
+@import "./transition.css";
 
 :root {
   --osc-mono: "OpenMono", "SFMono-Regular", Consolas, monospace;
@@ -182,17 +164,69 @@ h2 {
   min-height: 18svh;
   border-top: var(--line);
 }
-section {
+.field {
+  --inset: clamp(0.75rem, 1.5cqi, 1.5rem);
+  position: relative;
   min-width: 0;
   padding: var(--drop) 0 var(--end);
+  color: inherit;
   font-size: var(--small);
+  text-decoration: none;
   & + & {
-    padding-left: clamp(0.75rem, 1.5cqi, 1.5rem);
+    padding-left: var(--inset);
     border-left: var(--line);
   }
   & p {
+    position: relative;
     color: var(--text-color-kumo-subtle);
   }
+  & h2 {
+    position: relative;
+    &::after {
+      display: inline-block;
+      margin-left: 0.5em;
+      content: "→" / "";
+    }
+  }
+  /* The colour of the page behind the link rises to fill its cell. */
+  &::before {
+    position: absolute;
+    inset: 0;
+    background: var(--fill);
+    content: "";
+    clip-path: inset(100% 0 0);
+  }
+  &:first-child::before {
+    left: calc(var(--pad) * -1);
+  }
+  &:last-child::before {
+    right: calc(var(--pad) * -1);
+  }
+  &:is(:hover, :focus-visible) {
+    color: var(--on-fill);
+    outline: 0;
+    & p {
+      color: inherit;
+    }
+    & h2::after {
+      translate: 0.35em 0;
+    }
+    &::before {
+      clip-path: inset(0);
+    }
+  }
+}
+.accounting {
+  --fill: #e3f34b;
+  --on-fill: #14130f;
+}
+.tax {
+  --fill: linear-gradient(170deg, #7ba3f7, #f6d3c4);
+  --on-fill: #0c1c45;
+}
+.audit {
+  --fill: #cf430c;
+  --on-fill: #fff;
 }
 
 @container (max-width: 40rem) {
@@ -204,13 +238,17 @@ section {
     min-height: 0;
     padding-bottom: calc(var(--end) - 0.875rem);
   }
-  section {
+  .field {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     column-gap: 1rem;
     padding: 0.875rem 0;
+    &::before {
+      right: calc(var(--pad) * -1);
+      left: calc(var(--pad) * -1);
+    }
     & + & {
       padding-left: 0;
       border-top: var(--line);
@@ -220,6 +258,17 @@ section {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .field,
+  .field p {
+    transition: color 0.25s;
+  }
+  .field h2::after {
+    transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .field::before {
+    transition: clip-path 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
   h1 span {
     animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }

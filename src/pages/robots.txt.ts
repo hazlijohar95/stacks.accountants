@@ -5,4 +5,6 @@ export const GET: APIRoute = ({ site }) =>
 # Summary for language models: ${new URL("/llms.txt", site).href}
 User-agent: *
 Allow: /
+
+Sitemap: ${new URL("/sitemap.xml", site).href}
 `);

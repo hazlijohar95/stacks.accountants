@@ -1,10 +1,43 @@
-/** The page, its metadata and llms.txt all read from here so they can't disagree. */
+/** The pages, their metadata and llms.txt all read from here so they can't disagree. */
 export const name = "stacks.accountants";
 export const tagline = "Open source tools for accounting, tax and audit";
 export const statement = "Built for accountants, by an accountant and technologist.";
 export const repository = "https://github.com/stacks-accountants/stacks.accountants";
-export const fields = [
-  { name: "Accounting", line: "Close the books." },
-  { name: "Tax", line: "File the return." },
-  { name: "Audit", line: "Test the numbers." },
+
+export type FieldId = "accounting" | "tax" | "audit";
+export interface Field {
+  id: FieldId;
+  name: string;
+  line: string;
+  summary: string;
+  /** The page's own colour, for the browser's toolbar. */
+  color: string;
+}
+export const fields: Field[] = [
+  {
+    id: "accounting",
+    name: "Accounting",
+    line: "Close the books.",
+    summary: "Open source bank reconciliation that runs in your browser, on your own books.",
+    color: "#ffffff",
+  },
+  {
+    id: "tax",
+    name: "Tax",
+    line: "File the return.",
+    summary: "Open source tax relief calculator for Malaysia, with every limit quoted from its source.",
+    color: "#2f62d9",
+  },
+  {
+    id: "audit",
+    name: "Audit",
+    line: "Test the numbers.",
+    summary: "Open source audit tests that run in your browser, on your own figures.",
+    color: "#ffffff",
+  },
 ];
+export const field = (id: FieldId): Field => {
+  const found = fields.find((candidate) => candidate.id === id);
+  if (!found) throw new Error(`No field called ${id}`);
+  return found;
+};

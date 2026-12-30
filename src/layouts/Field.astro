@@ -1,0 +1,55 @@
+---
+/** The frame around the accounting, tax and audit pages. */
+import Bar from "../components/Bar.astro";
+import Footer from "../components/Footer.astro";
+import { tools } from "../library";
+import { field, name, type FieldId } from "../site";
+import Page from "./Page.astro";
+import "../styles/field.css";
+
+interface Props {
+  id: FieldId;
+  font: string;
+}
+const { id, font } = Astro.props;
+const page = field(id);
+const url = new URL(`/${id}`, Astro.site).href;
+const listed = tools.filter((tool) => tool.field === id);
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "@id": `${url}#page`,
+  name: `${page.name} · ${name}`,
+  url,
+  description: page.summary,
+  isPartOf: { "@id": `${new URL("/", Astro.site).href}#website` },
+  mainEntity: {
+    "@type": "ItemList",
+    itemListElement: listed.map((tool, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "SoftwareSourceCode",
+        name: tool.name,
+        description: tool.line,
+        codeRepository: tool.source,
+      },
+    })),
+  },
+};
+---
+
+<Page
+  title={`${page.name} · ${name}`}
+  description={page.summary}
+  path={`/${id}`}
+  color={page.color}
+  image={{ src: `/og-${id}.png`, alt: `${page.line} ${page.name} tools from ${name}.` }}
+  font={font}
+  theme={id}
+  structuredData={structuredData}
+>
+  <Bar current={id} />
+  <main><slot /></main>
+  <Footer current={id} />
+</Page>

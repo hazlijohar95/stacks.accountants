@@ -7,11 +7,20 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "check": "astro check && node --test src/tools/tools.test.ts",
     "deploy": "astro build && cf deploy ./dist"
   },
   "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/preact": "^6.1.7",
+    "@fontsource-variable/geist": "6.0.1",
+    "@fontsource-variable/host-grotesk": "6.0.0",
+    "@fontsource-variable/instrument-sans": "6.0.0",
+    "@types/node": "^26.6.12",
     "astro": "^7.5.4",
     "cf": "1.4.0",
-    "oscilloscope": "github:elithrar/oscilloscope#86a5dd76667c49f4350a8d36f1dc9c3d90ea7366"
+    "oscilloscope": "github:elithrar/oscilloscope#86a5dd76667c49f4350a8d36f1dc9c3d90ea7366",
+    "preact": "^11.3.0",
+    "typescript": "^6.0.3"
   }
 }

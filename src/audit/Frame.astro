@@ -1,0 +1,44 @@
+---
+/** A section inside the page's long column. Small squares mark where its lines cross. */
+interface Props {
+  id?: string;
+}
+const { id } = Astro.props;
+---
+
+<section class="frame" id={id}>
+  <i></i><i></i>
+  <slot />
+</section>
+
+<style>
+  .frame {
+    position: relative;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding-top: clamp(4rem, 8vw, 7rem);
+    border: solid var(--line);
+    border-width: 0 1px 1px;
+  }
+  i {
+    position: absolute;
+    z-index: 1;
+    bottom: -0.375rem;
+    width: 0.6875rem;
+    height: 0.6875rem;
+    border: 1px solid #d8d0c8;
+    border-radius: 3px;
+    background: var(--paper);
+  }
+  i:first-child {
+    left: -0.375rem;
+  }
+  i:nth-child(2) {
+    right: -0.375rem;
+  }
+  @media (max-width: 78rem) {
+    .frame {
+      margin: 0 0.5rem;
+    }
+  }
+</style>

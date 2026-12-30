@@ -1,0 +1,62 @@
+---
+import font from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
+import "@fontsource-variable/instrument-sans/wght.css";
+import Frame from "../audit/Frame.astro";
+import Hero from "../audit/Hero.astro";
+import Workbench from "../audit/Workbench";
+import Field from "../layouts/Field.astro";
+---
+
+<Field id="audit" font={font}>
+  <Hero />
+
+  <Frame id="tests">
+    <div class="title">
+      <h2>Two tests, running on real spending</h2>
+      <p>Try them on the government’s figures, then on yours.</p>
+    </div>
+    <Workbench client:visible />
+  </Frame>
+</Field>
+
+<style is:global>
+  .audit:where(body) {
+    --font: "Instrument Sans Variable";
+    --paper: #fff;
+    --ink: #1f1d1b;
+    --muted: #67605a;
+    --line: #ebe5df;
+    --soft: #fdfaf7;
+    --accent: #cf430c;
+    --bar-fill: #f0672c;
+    --radius: 1rem;
+    --bar-line: 0;
+    --tab: #f6efe9;
+    --tab-hover: #f6efe9;
+    background: radial-gradient(#e9e1da 1px, transparent 1.2px) 0 0 / 14px 14px var(--paper);
+  }
+  .audit .frame {
+    background: var(--paper);
+  }
+</style>
+<style>
+  .title {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: 0 1.25rem clamp(2rem, 4vw, 3rem);
+    text-align: center;
+  }
+  h2 {
+    max-width: 18ch;
+    font-size: clamp(2.125rem, 4.6vw, 3.75rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  .title p {
+    max-width: 34rem;
+    color: var(--muted);
+    font-size: 1.125rem;
+  }
+</style>

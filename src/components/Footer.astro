@@ -1,0 +1,99 @@
+---
+import { fields, name, repository, type FieldId } from "../site";
+
+interface Props {
+  current: FieldId;
+}
+const { current } = Astro.props;
+const others = fields.filter(({ id }) => id !== current);
+---
+
+<footer>
+  <div class="next">
+    {
+      others.map(({ id, name, line }) => (
+        <a class={id} href={`/${id}`}>
+          <span>{name}</span>
+          <strong>{line}</strong>
+        </a>
+      ))
+    }
+  </div>
+  <p>
+    <span>{name}</span>
+    <span>
+      <a href={`${repository}/blob/master/LICENSE`}>MIT licence</a>
+      <a href={`${repository}/issues`}>Suggest a tool</a>
+      <a href="/llms.txt">llms.txt</a>
+    </span>
+  </p>
+</footer>
+
+<style>
+  footer {
+    padding: clamp(1rem, 2vw, 1.5rem) var(--edge) calc(1.5rem + env(safe-area-inset-bottom));
+    background: var(--foot, var(--paper));
+    color: var(--foot-ink, var(--ink));
+  }
+  .next {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 0.75rem;
+  }
+  .next a {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: clamp(11rem, 20vw, 17rem);
+    padding: clamp(1.25rem, 2.4vw, 2rem);
+    border-radius: var(--radius);
+    text-decoration: none;
+    transition: translate 0.4s var(--ease);
+  }
+  .next a:hover {
+    translate: 0 -4px;
+  }
+  .next span {
+    font-weight: 500;
+  }
+  .next strong {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .accounting {
+    background: #e3f34b;
+    color: #14130f;
+  }
+  .tax {
+    background: linear-gradient(170deg, #2f62d9, #7ba3f7 65%, #f6d3c4);
+    color: #fff;
+  }
+  .audit {
+    background: #d9480f;
+    color: #fff;
+  }
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 2rem;
+    margin-top: 1rem;
+    font-size: 0.9375rem;
+    color: var(--foot-muted, var(--muted));
+  }
+  p span {
+    display: flex;
+    gap: 1.25rem;
+  }
+  p a {
+    padding: 0.625rem 0;
+    text-underline-offset: 0.2em;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+  p a:hover {
+    text-decoration-color: currentColor;
+  }
+</style>

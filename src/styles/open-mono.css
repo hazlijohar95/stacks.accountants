@@ -1,0 +1,19 @@
+/* The metric overrides pin the baseline, which the home page's wordmark relies on. */
+@font-face {
+  font-family: "OpenMono";
+  src: url("../fonts/OpenMono-Regular-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  ascent-override: 96.5%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "OpenMono";
+  src: url("../fonts/OpenMono-SemiBold-latin.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  ascent-override: 96.5%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}

@@ -1,0 +1,96 @@
+---
+import font from "@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url";
+import "@fontsource-variable/host-grotesk/wght.css";
+import tax from "../data/tax.json";
+import Field from "../layouts/Field.astro";
+import { library } from "../library";
+import { field } from "../site";
+import Law from "../tax/Law";
+import Wallet from "../tax/Wallet";
+
+const { line } = field("tax");
+---
+
+<Field id="tax" font={font}>
+  <section class="sky" id="wallet">
+    <Wallet client:load>
+      <h1>{line}</h1>
+      <p class="sub">Slide your income, pick the reliefs you qualify for and watch the tax move.</p>
+    </Wallet>
+  </section>
+
+  <section class="law">
+    <h2>Every limit, quoted from its source.</h2>
+    <Law client:visible />
+    <p class="note">
+      For a resident individual, {tax.ya}. Rates come from <a href={tax.bandsSource.url}>the Income Tax Act 1967, Schedule 1</a>.
+      The RM 400 rebate up to RM 35,000 is included. Reliefs have conditions, so read the source or ask a tax agent before you file.
+      This is information, not advice. <a href={library.relief.source}>Read the code</a>.
+    </p>
+  </section>
+</Field>
+
+<style is:global>
+  .tax:where(body) {
+    --font: "Host Grotesk Variable";
+    --paper: #fff;
+    --ink: #14151a;
+    --muted: #5b6172;
+    --line: #e4e7ef;
+    --soft: #f1f3f8;
+    --radius: 2rem;
+    --bar-position: absolute;
+    --bar: transparent;
+    --bar-ink: #fff;
+    --bar-line: 0;
+    --tab-hover: rgb(255 255 255 / 0.18);
+    --tab: #fff;
+    --tab-ink: #14151a;
+  }
+</style>
+<style>
+  .sky {
+    overflow: hidden;
+    min-height: 100svh;
+    padding-top: calc(5.5rem + env(safe-area-inset-top));
+    background: #2a5fd6 url("../tax/sky.webp") center bottom / cover;
+  }
+  h1 {
+    font-size: clamp(3.5rem, 8.4vw, 7.75rem);
+    font-weight: 500;
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+  .sub {
+    max-width: 26rem;
+    margin-top: 1.25rem;
+    font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  h2 {
+    max-width: 14ch;
+    font-size: clamp(2.5rem, 5.6vw, 5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+  .law {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    padding: clamp(4.5rem, 10vw, 9rem) var(--edge);
+    background: #000;
+    color: #fff;
+  }
+  .law > * {
+    min-width: 0;
+  }
+  .note {
+    max-width: 46rem;
+    color: #a9adb8;
+    font-size: 0.9375rem;
+  }
+  .note a {
+    color: #fff;
+  }
+</style>

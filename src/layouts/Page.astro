@@ -1,0 +1,52 @@
+---
+import { name } from "../site";
+
+interface Props {
+  title: string;
+  description: string;
+  /** The page's address, such as /tax. */
+  path: string;
+  color: string;
+  image: { src: string; alt: string };
+  /** The font the headline is set in. */
+  font: string;
+  theme: string;
+  structuredData: Record<string, unknown>;
+}
+const { title, description, path, color, image, font, theme, structuredData } = Astro.props;
+const url = new URL(path, Astro.site).href;
+const isHome = path === "/";
+---
+
+<!doctype html>
+<html lang="en" data-theme={isHome ? "oscilloscope" : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={color} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="stacks" />
+    <link rel="describedby" type="text/plain" href="/llms.txt" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image.src, Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={image.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body class={theme}>
+    <slot />
+  </body>
+</html>
