@@ -1,0 +1,173 @@
+---
+/** Confirmations go from the auditor to the outsider and straight back, never through the client. */
+import Tag from "../components/Tag.astro";
+import Flow from "./Flow.astro";
+import Glyph from "./Glyph.astro";
+import type { Icon } from "./icons";
+import Joints from "./Joints.astro";
+
+const outsiders: { id: string; icon: Icon; name: string; asks: string; state: "Agrees" | "Differs" | "Waiting" }[] = [
+  { id: "bank", icon: "bank", name: "Bank", asks: "Balances, loans, charges", state: "Agrees" },
+  { id: "customer", icon: "people", name: "Customer", asks: "What they owe", state: "Differs" },
+  { id: "supplier", icon: "file", name: "Supplier", asks: "What they’re owed", state: "Agrees" },
+  { id: "lawyer", icon: "scale", name: "Lawyer", asks: "Claims in progress", state: "Waiting" },
+];
+const rules = [
+  { title: "You choose who to ask", text: "And you check the address yourself, so a request can’t be sent to a friend." },
+  { title: "Replies come only to you", text: "An answer that passed through the client is no longer an outside answer." },
+  { title: "Silence isn’t a yes", text: "No reply means other work, such as tracing the money received after year end." },
+];
+---
+
+<div class="stage">
+  <Joints />
+  <span class="concept"><Tag /></span>
+  <Flow
+    class="ask"
+    wires={outsiders.map(({ id, state }) => ({ from: "you", to: id, back: state !== "Waiting" }))}
+  >
+    <p class="you" data-node="you"><Glyph name="shield" />You, the auditor</p>
+    <ul aria-label="Who you might write to">
+      {
+        outsiders.map(({ id, icon, name, asks, state }) => (
+          <li data-node={id}>
+            <Glyph name={icon} size={20} />
+            <span><b>{name}</b>{asks}</span>
+            <em data-state={state}>{state}</em>
+          </li>
+        ))
+      }
+    </ul>
+  </Flow>
+</div>
+<ul class="rules">
+  <Joints at={[0, 33.333, 66.667, 100]} />
+  {rules.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}
+</ul>
+
+<style>
+  .stage {
+    position: relative;
+    padding: clamp(3.5rem, 6vw, 4.5rem) clamp(1rem, 7vw, 6rem);
+    border-top: 1px solid var(--line);
+    background: radial-gradient(#dedede 0.75px, transparent 1.1px) center / 12px 12px;
+  }
+  .concept {
+    position: absolute;
+    top: 1rem;
+    left: 1.25rem;
+    color: var(--muted);
+  }
+  .stage :global(.ask) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 24rem);
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .you,
+  .stage li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #fff;
+  }
+  .you {
+    gap: 0.5rem;
+    height: 3.75rem;
+    padding: 0 1.25rem 0 1rem;
+    border: 1px dashed var(--test);
+    border-radius: 4px;
+    background: #fdf0ea;
+    color: var(--test);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .stage ul {
+    display: grid;
+    gap: 0.875rem;
+  }
+  .stage li {
+    gap: 0.875rem;
+    min-height: 4rem;
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    line-height: 1.25;
+  }
+  .stage li span {
+    flex: 1;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .stage b {
+    display: block;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  em {
+    padding: 0.1875rem 0.5625rem;
+    border-radius: 99px;
+    font-size: 0.875rem;
+    font-style: normal;
+  }
+  em[data-state="Agrees"] {
+    background: #e4f4ea;
+    color: #146239;
+  }
+  em[data-state="Differs"] {
+    background: #fdeee6;
+    color: #a93a0d;
+  }
+  em[data-state="Waiting"] {
+    background: #f0efed;
+    color: #5f5f5f;
+  }
+  .rules {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: solid var(--line);
+    border-width: 1px 0;
+  }
+  .rules li {
+    padding: 1.75rem 2rem;
+    background: var(--paper);
+  }
+  .rules li + li {
+    border-left: 1px solid var(--line);
+  }
+  .rules h3 {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .rules p {
+    margin-top: 0.125rem;
+    color: var(--muted);
+    line-height: 1.25;
+  }
+  @media (max-width: 56rem) {
+    .stage :global(.ask) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+    .stage :global(.ask > svg) {
+      display: none;
+    }
+    .you {
+      width: max-content;
+      margin-top: 1rem;
+    }
+    .rules {
+      grid-template-columns: 1fr;
+    }
+    .rules li {
+      padding: 1.25rem;
+    }
+    .rules li + li {
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+  }
+</style>

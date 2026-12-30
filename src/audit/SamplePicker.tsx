@@ -1,6 +1,8 @@
 import { useMemo, useState } from "preact/hooks";
 import { sampleByValue } from "../tools/sample";
 import { AmountList, money } from "./AmountList";
+import { Findings } from "./Findings";
+import { Slider } from "./Slider";
 import type { Amount } from "./spending";
 import css from "./Workbench.module.css";
 
@@ -45,20 +47,7 @@ export default function SamplePicker({ amounts }: { amounts: Amount[] }) {
           Every ringgit has the same chance of being picked, so big items rarely slip through. Keep the seed in your
           workpaper and anyone can draw the same sample.
         </p>
-        <label class={css.slider}>
-          <span>
-            Tolerable misstatement <output class="mono">{tolerable.toFixed(1)}%</output>
-          </span>
-          <input
-            type="range"
-            min={0.5}
-            max={10}
-            step={0.5}
-            value={tolerable}
-            style={`--at:${(tolerable - 0.5) / 9.5}`}
-            onInput={(event) => setTolerable(event.currentTarget.valueAsNumber)}
-          />
-        </label>
+        <Slider label="Tolerable misstatement" shown={`${tolerable.toFixed(1)}%`} min={0.5} max={10} step={0.5} value={tolerable} set={setTolerable} />
         <div class={css.pair}>
           <label>
             Confidence
@@ -99,6 +88,7 @@ export default function SamplePicker({ amounts }: { amounts: Amount[] }) {
           <p class={css.hint}>Paste some amounts above to draw a sample.</p>
         )}
       </div>
+      {sample && <Findings picked={picked.map(({ sen }) => sen)} interval={sample.interval} confidence={confidence} tolerable={limit} />}
     </section>
   );
 }

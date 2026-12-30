@@ -49,7 +49,7 @@ for column in range(W // 12):
 pages = {
     "accounting": ("Close the books.", "geist", 400, -0.045, "#14130f", '<path fill="#e3f34b" d="M0 0h1200v630H0z"/>'),
     "tax": ("File the return.", "host-grotesk", 500, -0.045, "#fff", f'<image href="data:image/jpeg;base64,{sky}" width="1200" height="800" y="-70"/>'),
-    "audit": ("Test the numbers.", "instrument-sans", 500, -0.04, "#fff", f'<path fill="#d2450d" d="M0 0h1200v630H0z"/><g fill="#ffe9d6">{dots}</g>'),
+    "audit": ("Sign the opinion.", "instrument-sans", 500, -0.04, "#fff", f'<path fill="#d2450d" d="M0 0h1200v630H0z"/><g fill="#ffe9d6">{dots}</g>'),
 }
 for page, (line, font, weight, tracking, ink, ground) in pages.items():
     top = {"accounting": 400, "tax": 560, "audit": 330}[page]

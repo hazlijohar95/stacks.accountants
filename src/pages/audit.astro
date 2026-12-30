@@ -1,34 +1,37 @@
 ---
 import font from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import "@fontsource-variable/instrument-sans/wght.css";
-import Bento from "../audit/Bento.astro";
-import Contrast from "../audit/Contrast.astro";
-import Coverage from "../audit/Coverage";
+import Confirm from "../audit/Confirm.astro";
+import Directory from "../audit/Directory.astro";
 import Frame from "../audit/Frame.astro";
 import Glow from "../audit/Glow.astro";
+import Glyph from "../audit/Glyph.astro";
 import Hero from "../audit/Hero.astro";
+import type { Icon } from "../audit/icons";
+import Joints from "../audit/Joints.astro";
+import Journals from "../audit/Journals";
+import Materiality from "../audit/Materiality";
+import Opinion from "../audit/Opinion";
+import Source from "../audit/Source.astro";
 import Sphere from "../audit/Sphere.astro";
 import { spending, statement } from "../audit/spending";
+import Steps from "../audit/Steps.astro";
+import Title from "../audit/Title.astro";
 import Workbench from "../audit/Workbench";
 import Field from "../layouts/Field.astro";
 import { repository } from "../site";
 
 const links = [
-  { href: "#population", label: "Population" },
-  { href: "#tests", label: "Tests" },
-  { href: "#coverage", label: "Coverage" },
-  { href: "#code", label: "Code" },
+  { href: "#plan", label: "Plan" },
+  { href: "#test", label: "Test" },
+  { href: "#report", label: "Report" },
+  { href: "#tools", label: "Tools" },
 ];
-const reasons = [
-  { icon: "M4 19V9M10 19V5M16 19v-7M21 19H2", title: "Every ringgit counts", text: "Bigger lines have a bigger chance of being picked, so the money gets tested, not just the paperwork." },
-  { icon: "M4 12a8 8 0 0 1 14-5.300M20 12a8 8 0 0 1-14 5.300M18 3v4h-4M6 21v-4h4", title: "Repeatable by anyone", text: "A seed fixes the draw. Your reviewer types the same one and gets the same list." },
-  { icon: "M6 11V8a6 6 0 0 1 12 0v3M5 11h14v10H5z", title: "Private by design", text: "There is no upload. The page does the sums and forgets them when you leave." },
-];
-const lines = ["Every sample can be drawn again", "No accounts, no uploads", "Read the method before you rely on it", "MIT licensed"];
-/** Small outlined squares that float round the last panel. */
-const squares = [
-  { x: 14, y: 14, r: 14 }, { x: 7, y: 42, r: -8 }, { x: 21, y: 54, r: -14 },
-  { x: 82, y: 16, r: 32 }, { x: 76, y: 50, r: 6 }, { x: 90, y: 60, r: 28 },
+const lines = ["Every sample can be drawn again", "No accounts, no uploads", "Each tool names its standard", "MIT licensed"];
+/** Small dashed squares that float round the last panel. */
+const squares: { x: number; y: number; r: number; icon: Icon }[] = [
+  { x: 14, y: 14, r: 14, icon: "shield" }, { x: 7, y: 42, r: -8, icon: "book" }, { x: 21, y: 54, r: -14, icon: "dice" },
+  { x: 82, y: 16, r: 32, icon: "mail" }, { x: 76, y: 50, r: 6, icon: "scale" }, { x: 90, y: 60, r: 28, icon: "pen" },
 ];
 ---
 
@@ -37,76 +40,83 @@ const squares = [
   font={font}
   links={links}
   quiet={{ href: repository, label: "GitHub" }}
-  main={{ href: "#tests", label: "Run a test" }}
+  main={{ href: "#plan", label: "Start an audit" }}
 >
   <Hero />
 
-  <Frame id="population">
-    <div class="title">
-      <h2>Population: {spending.length.toLocaleString("en-MY")}</h2>
-      <p>Each dot is a line in <a href={statement.url}>{statement.title}</a>. The bright ones are the ones you’d test.</p>
-    </div>
-    <Sphere />
-    <ul class="reasons">
-      {
-        reasons.map(({ icon, title, text }) => (
-          <li>
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon} /></svg>
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </li>
-        ))
-      }
-    </ul>
-  </Frame>
-
-  <Frame id="tests">
-    <div class="title">
-      <h2>Two tests, live on this page</h2>
-      <p>Try them on the government’s figures, then on yours.</p>
-    </div>
-    <Workbench client:visible />
+  <Frame id="plan">
+    <Title phase="plan" icon="ruler" label="Plan" title="One number decides what matters">
+      Materiality is the line between an error you note and an error that changes your opinion. Pick what to measure it on, then move the lines.
+    </Title>
+    <div class="block"><Joints /><Materiality client:visible /></div>
   </Frame>
 
   <Frame>
-    <div class="title">
-      <h2>Why pick by seed</h2>
-      <p>“I chose a few big ones” is hard to defend twice.</p>
-    </div>
-    <Contrast />
+    <Title phase="plan" icon="map" label="Plan" title="How an external audit runs">
+      Six steps, each with its own International Standard on Auditing.
+    </Title>
+    <Steps />
   </Frame>
 
-  <Frame id="coverage">
-    <div class="title">
-      <h2>Test only what you need to</h2>
-      <p>Choose how sure you want to be. The counts below are worked out live on all {spending.length.toLocaleString("en-MY")} lines.</p>
-    </div>
-    <Coverage client:visible />
+  <Frame id="test">
+    <Title phase="test" icon="search" label="Test" title={`${spending.length.toLocaleString("en-MY")} lines. You can’t open them all.`}>
+      Each dot is a line of spending in <a href={statement.url}>{statement.title}</a>. The bright ones are the sample you’d open.
+    </Title>
+    <Sphere />
+    <div class="block bench"><Joints /><Workbench client:visible /></div>
+  </Frame>
+
+  <Frame id="journals">
+    <Title phase="test" icon="book" label="Test" title="Read every journal, not a handful">
+      A journal entry is how management gets round its own controls. ISA 240 lists what fraudulent ones tend to look like, so look for that in all of them.
+    </Title>
+    <div class="block"><Joints /><Journals client:visible /></div>
+  </Frame>
+
+  <Frame id="confirm">
+    <Title phase="test" icon="mail" label="Test" title="Ask the people outside">
+      What a bank tells you directly is worth more than what the client tells you the bank said.
+    </Title>
+    <Confirm />
+  </Frame>
+
+  <Frame id="report">
+    <Title phase="report" icon="pen" label="Report" title="Watch the opinion write itself">
+      Choose what the client left uncorrected and what you concluded. The report changes its wording to match ISA 705.
+    </Title>
+    <div class="block"><Joints /><Opinion client:visible /></div>
+  </Frame>
+
+  <Frame id="tools">
+    <Title phase="report" icon="file" label="The whole file" title="Built to be built on">
+      Orange ones run on this page today. The rest are ideas we’d like to build in the open.
+    </Title>
+    <Directory />
   </Frame>
 
   <Frame id="code">
-    <div class="title">
-      <h2>Built to be checked</h2>
-      <p>An audit tool should survive an audit.</p>
-    </div>
-    <Bento />
+    <Title phase="report" icon="lock" label="Source" title="An audit tool should survive an audit">
+      Short files with no packages to install. Read the method before you rely on it.
+    </Title>
+    <Source />
   </Frame>
 
   <section class="last">
     <Glow />
-    {squares.map(({ x, y, r }) => <i style={`left:${x}%;top:${y}%;rotate:${r}deg`} />)}
+    {squares.map(({ x, y, r, icon }) => <i style={`left:${x}%;top:${y}%;rotate:${r}deg`}><Glyph name={icon} size={32} /></i>)}
     <div class="words">
       <h2>Sign it because you tested it</h2>
-      <p>Free, open source and ready when your file is.</p>
-      <a href="#tests">Run a test for free</a>
+      <p>Free, open source and ready when your client’s trial balance is.</p>
+      <a href="#plan">Start an audit</a>
     </div>
     <div class="belt">
       {[0, 1].map((copy) => <ul aria-hidden={copy === 1 ? "true" : undefined}>{[...lines, ...lines].map((line, i) => <li aria-hidden={i >= lines.length ? "true" : undefined}>{line}</li>)}</ul>)}
     </div>
   </section>
   <Fragment slot="small">
-    Confidence levels, tolerable misstatement and the names on the coverage grid are examples, not advice. Plan your sample with
-    your own firm’s method.
+    {/* Checked against the FRC's published editions of ISA 230, 240, 320, 450, 505, 530, 700 and 705. */}
+    Contoh Manufacturing, its people and its entries are invented. Percentages are examples, not advice: the standards leave them to your
+    judgement, and a small error can still be material by its nature. Things marked “Concept” don’t exist yet.
   </Fragment>
 </Field>
 
@@ -115,11 +125,14 @@ const squares = [
     --font: "Instrument Sans Variable";
     --paper: #fff;
     --ink: #262626;
-    --muted: #66615d;
-    --line: #ece8e4;
-    --soft: #fdf9f6;
+    --muted: #666;
+    --line: #ebebeb;
+    --soft: #fafafa;
     --fill: #e85d24;
     --accent: #c94713;
+    --plan: #7433e0;
+    --test: #c94713;
+    --report: #cc0dba;
     --bar-fill: #ef7a48;
     --bar: rgb(255 255 255 / 0.88);
     --bar-filter: blur(14px);
@@ -128,7 +141,7 @@ const squares = [
     --bar-size: 1rem;
     --bar-weight: 500;
     --bar-side: 1;
-    --bar-hover: #f7f1ec;
+    --bar-hover: #f5f5f5;
     --button-radius: 99px;
     --button-height: 2.375rem;
     --button-pad: 0.8125rem;
@@ -136,58 +149,27 @@ const squares = [
     --main: #c94713;
     --main-ink: #fff;
     --foot-edge: max(1.25rem, calc(50vw - 37.5rem));
-    background: radial-gradient(#ece5df 1px, transparent 1.2px) 0 0 / 12px 12px var(--paper);
+    background: radial-gradient(#e6e6e6 0.75px, transparent 1.1px) 0 0 / 12px 12px var(--paper);
   }
 </style>
 <style>
-  .title {
-    display: grid;
-    justify-items: center;
-    gap: 1.25rem;
-    padding: 0 1.25rem clamp(2rem, 4vw, 3.25rem);
-    text-align: center;
+  .block {
+    position: relative;
+  }
+  .bench {
+    padding-top: 2.5rem;
+    border: solid var(--line);
+    border-width: 1px 0;
   }
   h2 {
-    font-size: clamp(2.25rem, 3.4vw, 3rem);
+    font-size: clamp(2.25rem, 3.9vw, 3.5rem);
     font-weight: 500;
-    line-height: 1.05;
+    line-height: 1;
     letter-spacing: -0.03em;
-  }
-  .title p {
-    max-width: 38rem;
-    color: var(--muted);
-    font-size: 1.1875rem;
-    line-height: 1.35;
-  }
-  .title a {
-    text-underline-offset: 0.2em;
-  }
-  .reasons {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    border-top: 1px solid var(--line);
-    background: var(--paper);
-  }
-  .reasons li {
-    padding: 2rem;
-  }
-  .reasons li + li {
-    border-left: 1px solid var(--line);
-  }
-  .reasons h3 {
-    margin-top: 0.875rem;
-    font-size: 1.125rem;
-    font-weight: 500;
-  }
-  .reasons p {
-    margin-top: 0.125rem;
-    color: var(--muted);
-    line-height: 1.25;
   }
   .last {
     position: relative;
-    margin: 5.5rem 0.5rem 0.5rem;
+    margin: 0 0.5rem 0.5rem;
     overflow: hidden;
     border-radius: 1rem;
     background: var(--fill);
@@ -198,8 +180,12 @@ const squares = [
     position: absolute;
     width: 4.25rem;
     height: 4.25rem;
-    border: 1px solid rgb(255 220 200 / 0.55);
-    background: rgb(255 255 255 / 0.07);
+    display: grid;
+    place-items: center;
+    border: 1px dashed rgb(255 225 208 / 0.75);
+    border-radius: 6px;
+    background: rgb(255 255 255 / 0.08);
+    color: rgb(255 255 255 / 0.75);
     animation: float 9s ease-in-out infinite alternate;
   }
   .last > i:nth-of-type(even) {
@@ -264,13 +250,6 @@ const squares = [
     content: "";
   }
   @media (max-width: 52rem) {
-    .reasons {
-      grid-template-columns: 1fr;
-    }
-    .reasons li + li {
-      border-top: 1px solid var(--line);
-      border-left: 0;
-    }
     .last > i {
       display: none;
     }

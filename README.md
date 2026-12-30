@@ -11,7 +11,7 @@ pnpm run deploy   # build, then publish to Cloudflare
 
 ## What's here
 
-- `src/tools`: the tools the pages run, as plain TypeScript with no dependencies. A transaction coder, bank reconciliation, a prepaid spreader, the first-digit test, a sample picker and Malaysian personal tax.
+- `src/tools`: the tools the pages run, as plain TypeScript with no dependencies. A transaction coder, bank reconciliation, a prepaid spreader, Malaysian personal tax, and a set for external audits: materiality, a journal reader, the first-digit test, a sample picker that projects errors, and an opinion finder.
 - `src/library.ts`: the tools the site lists. Add one here and it reaches the page data and `llms.txt`.
 - `src/accounting`, `src/tax`, `src/audit`: the parts of each page.
 - `src/data`: `spending.json` holds lines from Malaysia’s 2020 federal statement, each with its page number. `tax.json` holds the reliefs, each with the sentence that states its limit and a link to where it was published.

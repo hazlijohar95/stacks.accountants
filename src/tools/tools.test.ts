@@ -1,3 +1,7 @@
+import { flagJournals, parseJournals, type Journal } from "./journals.ts";
+import { leftOver, materiality, weigh } from "./materiality.ts";
+import { opinionFor } from "./opinion.ts";
+import { poissonFactor, project } from "./project.ts";
 import { codeLine } from "./coding.ts";
 import { spread } from "./prepaid.ts";
 import assert from "node:assert/strict";
@@ -124,4 +128,58 @@ test("prepaid: the parts add up and nothing is left at the end", () => {
   }
   assert.deepEqual(spread(300, 3, "2026-11").map(({ month }) => month), ["2026-11", "2026-12", "2027-01"]);
   assert.throws(() => spread(100, 0, "2026-11"), RangeError);
+});
+
+test("materiality: each line sits below the last, rounded down", () => {
+  const lines = materiality({ benchmark: 315_000_033, percent: 5, performance: 75, trivial: 5 });
+  assert.deepEqual(lines, { overall: 15_750_001, performance: 11_812_500, trivial: 787_500 });
+  assert.throws(() => materiality({ benchmark: -1, percent: 5, performance: 75, trivial: 5 }), RangeError);
+  assert.throws(() => materiality({ benchmark: 100, percent: 5, performance: 5, trivial: 5 }), RangeError);
+});
+test("materiality: weighs misstatements alone and together", () => {
+  const lines = { overall: 1000, performance: 750, trivial: 50 };
+  assert.deepEqual([49, 50, -1000, -1001].map((sen) => weigh(sen, lines)), ["trivial", "record", "record", "material"]);
+  assert.deepEqual(leftOver([600, 500], lines), { net: 1100, material: true });
+  // Two that cancel out are still material one by one.
+  assert.deepEqual(leftOver([1500, -1500], lines), { net: 0, material: true });
+  assert.deepEqual(leftOver([], lines), { net: 0, material: false });
+});
+
+const entry = (over: Partial<Journal>): Journal => ({ date: "2026-06-01", by: "Aina", account: "Sales", text: "Daily sales", sen: 12345, ...over });
+test("journals: finds each trait, most suspicious first", () => {
+  const usual = Array.from({ length: 5 }, () => entry({}));
+  const odd = entry({ date: "2027-01-03", by: "Guest", account: "Sundry", text: "adj", sen: 5_000_000 });
+  const all = ["late", "bare", "account", "person", "round"] as const;
+  assert.deepEqual(flagJournals([...usual, entry({ text: "-" }), odd], "2026-12-31", all), [
+    { index: 6, traits: [...all] },
+    { index: 5, traits: ["bare"] },
+  ]);
+  assert.deepEqual(flagJournals([...usual, odd], "2026-12-31", []), []);
+});
+test("journals: reads pasted rows", () => {
+  assert.deepEqual(parseJournals('date,by,account,text,amount\n2026-12-31,Aina,Sales,"Rent, June","1,250.50"\n2027-01-02\tBen\tSundry\t\t(300)'), [
+    { date: "2026-12-31", by: "Aina", account: "Sales", text: "Rent, June", sen: 125050 },
+    { date: "2027-01-02", by: "Ben", account: "Sundry", text: "", sen: -30000 },
+  ]);
+  assert.throws(() => parseJournals("2026-12-31,Aina,Sales,Rent,1\nnonsense"), /Row 2/);
+});
+
+test("project: the factors solve the Poisson sum they stand for", () => {
+  const mean = poissonFactor(2, 0.95);
+  assert.ok(Math.abs(Math.exp(-mean) * (1 + mean + mean ** 2 / 2) - 0.05) < 1e-9);
+  assert.ok(poissonFactor(0, 0.95) < poissonFactor(1, 0.95));
+});
+test("project: a clean sample still leaves the basic allowance", () => {
+  assert.deepEqual(project([], { interval: 1000, confidence: 0.95 }), { projected: 0, upper: 2996 });
+});
+test("project: scales small items up and counts big ones once", () => {
+  assert.equal(project([{ book: 200, audited: 150 }], { interval: 1000, confidence: 0.95 }).projected, 250);
+  assert.deepEqual(project([{ book: 5000, audited: 4900 }], { interval: 1000, confidence: 0.95 }), { projected: 100, upper: 3096 });
+  assert.throws(() => project([{ book: 100, audited: 120 }], { interval: 1000, confidence: 0.95 }), RangeError);
+});
+
+test("opinion: follows the ISA 705 table", () => {
+  assert.equal(opinionFor("none", true), "unmodified");
+  assert.deepEqual([opinionFor("misstated", false), opinionFor("misstated", true)], ["qualified", "adverse"]);
+  assert.deepEqual([opinionFor("noEvidence", false), opinionFor("noEvidence", true)], ["qualified", "disclaimer"]);
 });

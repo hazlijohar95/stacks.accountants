@@ -31,8 +31,8 @@ export const fields: Field[] = [
   {
     id: "audit",
     name: "Audit",
-    line: "Test the numbers.",
-    summary: "Open source audit tests that run in your browser, on your own figures.",
+    line: "Sign the opinion.",
+    summary: "Open source tools for external auditors: materiality, journal testing, sampling and the audit opinion. They run in your browser.",
     color: "#ffffff",
   },
 ];

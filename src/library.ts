@@ -40,6 +40,20 @@ export const library = {
     source: code("relief.ts"),
     live: "/tax#app",
   },
+  materiality: {
+    field: "audit",
+    name: "Materiality",
+    line: "Sets overall, performance and clearly trivial amounts from a benchmark you choose.",
+    source: code("materiality.ts"),
+    live: "/audit#plan",
+  },
+  journals: {
+    field: "audit",
+    name: "Journal reader",
+    line: "Reads every journal entry and picks out the ones with the traits ISA 240 warns about.",
+    source: code("journals.ts"),
+    live: "/audit#journals",
+  },
   firstDigits: {
     field: "audit",
     name: "First-digit test",
@@ -50,9 +64,16 @@ export const library = {
   sample: {
     field: "audit",
     name: "Sample picker",
-    line: "Monetary unit sampling. The same seed always picks the same sample.",
+    line: "Monetary unit sampling. The same seed always picks the same sample, and errors are projected to the rest.",
     source: code("sample.ts"),
     live: "/audit#sample",
+  },
+  opinion: {
+    field: "audit",
+    name: "Opinion finder",
+    line: "Weighs uncorrected misstatements against materiality and shows which audit opinion fits.",
+    source: code("opinion.ts"),
+    live: "/audit#report",
   },
 } as const satisfies Record<string, Tool>;
 

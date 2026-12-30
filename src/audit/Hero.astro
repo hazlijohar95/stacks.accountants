@@ -1,66 +1,233 @@
 ---
 import { repository } from "../site";
-import Glow from "./Glow.astro";
+import Flow from "./Flow.astro";
+import Frame from "./Frame.astro";
+import Glyph from "./Glyph.astro";
+import type { Icon } from "./icons";
+import Joints from "./Joints.astro";
+
+const papers: { id: string; icon: Icon; label: string }[] = [
+  { id: "ledger", icon: "book", label: "Ledger" },
+  { id: "bank", icon: "bank", label: "Bank letters" },
+  { id: "invoices", icon: "file", label: "Invoices" },
+];
+const parts: { icon: Icon; href: string; title: string; text: string }[] = [
+  { icon: "ruler", href: "#plan", title: "Plan", text: "Pick a benchmark and set materiality. See at once which errors you’d record, and which would change your opinion." },
+  { icon: "search", href: "#test", title: "Test", text: "Read every journal, not a handful. Then draw a sample your reviewer can draw again from the same seed." },
+  { icon: "pen", href: "#report", title: "Report", text: "Weigh what the client didn’t correct against materiality, and see which opinion the standard points to." },
+];
 ---
 
-<section class="hero">
-  <Glow />
-  <div>
-    <h1>Don’t trust the numbers.<br />Test them.</h1>
-    <p>Open source audit tests that run in your browser.<br />Your figures never leave it.</p>
-    <a href="#tests">Run a test for free</a>
-    <a class="quiet" href={`${repository}/tree/master/src/tools`}>Read the code</a>
+<Frame>
+  <div class="top">
+    <Flow class="flow" wires={[...papers.map(({ id }) => ({ from: id, to: "audit" })), { from: "audit", to: "opinion" }]}>
+      <ul aria-label="What goes into an external audit">
+        {papers.map(({ id, icon, label }) => <li class="chip" data-node={id}><Glyph name={icon} size={18} />{label}</li>)}
+      </ul>
+      <p class="badge" data-node="audit"><Glyph name="shield" size={28} />External audit</p>
+      <p class="chip" data-node="opinion"><Glyph name="pen" size={18} />Signed opinion</p>
+    </Flow>
+    <h1>From trial balance to opinion</h1>
+    <p class="lead">Open source tools for external auditors. Set materiality, read every journal, draw the sample and weigh what you found. Your client’s figures never leave your browser.</p>
+    <p class="actions"><a href="#plan">Start an audit</a><a class="quiet" href={`${repository}/tree/master/src/tools`}>Read the code</a></p>
   </div>
-</section>
+  <div class="parts">
+    <Joints at={[0, 33.333, 66.667, 100]} />
+    {
+      parts.map(({ icon, href, title, text }) => (
+        <a href={href}>
+          <Glyph name={icon} />
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </a>
+      ))
+    }
+  </div>
+</Frame>
 
 <style>
-  .hero {
+  .top {
     position: relative;
     display: grid;
-    place-items: center;
-    height: min(calc(100svh - 11.25rem + 5rem), 52rem);
-    min-height: 34rem;
-    margin: 0.5rem;
-    overflow: hidden;
-    border-radius: 1rem;
-    background: #e85d24;
-    color: #fff;
+    justify-items: center;
+    padding: 2.5rem 1.25rem 5rem;
     text-align: center;
   }
-  div {
+  /* The dashed line under the bar. */
+  .top::before {
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    width: 100vw;
+    height: 1px;
+    background: repeating-linear-gradient(90deg, var(--line) 0 16px, transparent 16px 32px);
+    translate: -50% 0;
+    content: "";
+  }
+  .top :global(.flow) {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    width: min(100%, 60rem);
+    height: 9rem;
+  }
+  /* The dot field behind the badge. */
+  .top :global(.flow)::before {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(#dcdcdc 0.75px, transparent 1.1px) center / 12px 12px;
+    mask: radial-gradient(closest-side, #000 30%, transparent);
+    content: "";
+  }
+  ul {
+    display: grid;
+    justify-items: start;
+    gap: 0.625rem;
+  }
+  li:nth-child(2) {
+    margin-left: 2.5rem;
+  }
+  .chip,
+  .badge {
     position: relative;
-    padding: 0 1.25rem 3rem;
+    display: inline-flex;
+    align-items: center;
+    background: #fff;
+    white-space: nowrap;
+  }
+  .chip {
+    gap: 0.5rem;
+    height: 2.375rem;
+    padding: 0 0.875rem 0 0.6875rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: #4a4a4a;
+    font-size: 0.9375rem;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  }
+  .chip[data-node="opinion"] {
+    justify-self: end;
+  }
+  .badge {
+    gap: 0.4375rem;
+    height: 3.125rem;
+    padding: 0 1rem 0 0.75rem;
+    border: 1px dashed var(--report);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--report) 10%, #fff);
+    color: var(--report);
+  }
+  .badge::before,
+  .badge::after {
+    position: absolute;
+    top: calc(50% - 4px);
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--report);
+    border-radius: 2px;
+    background: #fff;
+    content: "";
+  }
+  .badge::before {
+    left: -4.5px;
+  }
+  .badge::after {
+    right: -4.5px;
   }
   h1 {
-    font-size: clamp(2.5rem, 4.1vw, 4rem);
+    margin-top: 1.75rem;
+    font-size: clamp(2.375rem, 4.3vw, 3.5rem);
     font-weight: 500;
     line-height: 1;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.032em;
   }
-  p {
-    margin: 2.25rem 0 3rem;
+  .lead {
+    max-width: 52rem;
+    margin: 2.5rem 0;
     font-size: 1.1875rem;
-    font-weight: 500;
-    line-height: 1.25;
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
-  a {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .actions a {
     display: inline-flex;
     align-items: center;
     height: 3.125rem;
-    margin: 0.25rem;
-    padding: 0 1.5625rem;
+    padding: 0 1.5rem;
+    border: 1px solid var(--main);
     border-radius: 99px;
-    background: #fff;
-    color: #262626;
+    background: var(--main);
+    color: #fff;
     font-weight: 500;
     text-decoration: none;
-    transition: scale 0.3s var(--ease);
+    transition: background-color 0.2s;
   }
-  a:hover {
-    scale: 1.03;
+  .actions a:hover {
+    background: #a93a0d;
   }
-  .quiet {
-    background: #c64410;
-    color: #fff;
+  .actions .quiet {
+    border-color: var(--line);
+    background: #fff;
+    color: var(--ink);
+  }
+  .actions .quiet:hover {
+    background: var(--soft);
+  }
+  .parts {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: solid var(--line);
+    border-width: 1px 0;
+  }
+  .parts a {
+    padding: 2rem 2rem 2.125rem;
+    text-decoration: none;
+    transition: background-color 0.2s;
+  }
+  .parts a:hover {
+    background: var(--soft);
+  }
+  .parts a + a {
+    border-left: 1px solid var(--line);
+  }
+  .parts h2 {
+    margin: 0.5rem 0 0.25rem;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .parts p {
+    color: var(--muted);
+    line-height: 1.2;
+  }
+  @media (max-width: 56rem) {
+    .top {
+      padding-bottom: 3.5rem;
+    }
+    .top :global(.flow) {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      height: 8rem;
+    }
+    .top :global(.flow) .chip {
+      display: none;
+    }
+    .parts {
+      grid-template-columns: 1fr;
+    }
+    .parts a {
+      padding: 1.5rem;
+    }
+    .parts a + a {
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
   }
 </style>

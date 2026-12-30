@@ -1,0 +1,180 @@
+---
+/** Boxes joined by wires that carry a pulse. Pull a box with the mouse and it springs home.
+    Put elements with data-node="name" inside and list the wires. */
+export interface Wire {
+  from: string;
+  to: string;
+  /** Sends the pulse the other way. */
+  back?: boolean;
+  /** No pulse: nothing travels here. */
+  shut?: boolean;
+}
+interface Props {
+  wires: Wire[];
+  class?: string;
+}
+const { wires, class: name } = Astro.props;
+---
+
+<audit-flow class={name} data-wires={JSON.stringify(wires)}>
+  <svg aria-hidden="true">
+    {wires.map(({ back, shut }) => <g class:list={{ back, shut }}><path /><path pathLength="100" /></g>)}
+  </svg>
+  <slot />
+</audit-flow>
+
+<script>
+  interface Box {
+    element: HTMLElement;
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    held: { x: number; y: number } | null;
+  }
+  const isWire = (value: unknown): value is { from: string; to: string } =>
+    typeof value === "object" && value !== null && "from" in value && "to" in value;
+
+  class AuditFlow extends HTMLElement {
+    #stop = new AbortController();
+
+    connectedCallback() {
+      const parsed: unknown = JSON.parse(this.dataset.wires ?? "[]");
+      const wires = Array.isArray(parsed) ? parsed.filter(isWire) : [];
+      const groups = [...this.querySelectorAll("svg g")];
+      const boxes = new Map<string, Box>();
+      for (const element of this.querySelectorAll<HTMLElement>("[data-node]")) {
+        boxes.set(element.dataset.node ?? "", { element, x: 0, y: 0, vx: 0, vy: 0, held: null });
+      }
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      const { signal } = this.#stop;
+      let frame = 0;
+
+      const draw = () => {
+        const home = this.getBoundingClientRect();
+        wires.forEach(({ from, to }, i) => {
+          const [a, b] = [boxes.get(from), boxes.get(to)].map((box) => box?.element.getBoundingClientRect());
+          const hidden = !a?.width || !b?.width;
+          let d = "";
+          if (!hidden) {
+            const [x1, y1] = [a.right - home.left, a.top + a.height / 2 - home.top];
+            const [x2, y2] = [b.left - home.left, b.top + b.height / 2 - home.top];
+            const bend = Math.max(24, Math.abs(x2 - x1) * 0.5);
+            d = `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`;
+          }
+          groups[i]?.querySelectorAll("path").forEach((path) => path.setAttribute("d", d));
+        });
+      };
+      const settle = () => {
+        let moving = false;
+        for (const box of boxes.values()) {
+          if (!box.held) {
+            box.vx = (box.vx - box.x * 0.09) * 0.8;
+            box.vy = (box.vy - box.y * 0.09) * 0.8;
+            box.x += box.vx;
+            box.y += box.vy;
+            if (still.matches || Math.abs(box.x) + Math.abs(box.y) + Math.abs(box.vx) + Math.abs(box.vy) < 0.1) {
+              box.x = box.y = box.vx = box.vy = 0;
+            } else moving = true;
+          }
+          box.element.style.transform = box.x || box.y ? `translate(${box.x}px, ${box.y}px)` : "";
+        }
+        draw();
+        frame = moving ? requestAnimationFrame(settle) : 0;
+      };
+      const wake = () => {
+        frame ||= requestAnimationFrame(settle);
+      };
+      for (const box of boxes.values()) {
+        const { element } = box;
+        element.addEventListener("pointerdown", (event) => {
+          if (event.pointerType !== "mouse" || event.button !== 0) return;
+          event.preventDefault();
+          element.setPointerCapture(event.pointerId);
+          box.held = { x: event.clientX - box.x, y: event.clientY - box.y };
+        }, { signal });
+        element.addEventListener("pointermove", (event) => {
+          if (!box.held) return;
+          box.x = event.clientX - box.held.x;
+          box.y = event.clientY - box.held.y;
+          wake();
+        }, { signal });
+        for (const end of ["pointerup", "pointercancel"]) {
+          element.addEventListener(end, () => {
+            box.held = null;
+            wake();
+          }, { signal });
+        }
+      }
+      const resize = new ResizeObserver(draw);
+      resize.observe(this);
+      document.fonts.ready.then(draw);
+      signal.addEventListener("abort", () => {
+        cancelAnimationFrame(frame);
+        resize.disconnect();
+      });
+    }
+    disconnectedCallback() {
+      this.#stop.abort();
+    }
+  }
+  customElements.define("audit-flow", AuditFlow);
+</script>
+
+<style>
+  audit-flow {
+    position: relative;
+    display: block;
+  }
+  audit-flow :global([data-node]) {
+    cursor: grab;
+    user-select: none;
+  }
+  audit-flow :global([data-node]:active) {
+    z-index: 2;
+    cursor: grabbing;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    pointer-events: none;
+  }
+  path {
+    stroke: #cfcfcf;
+    stroke-dasharray: 3 4;
+  }
+  path + path {
+    stroke: var(--wire, var(--fill));
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 7 200;
+    stroke-dashoffset: 7;
+    animation: pulse 3.4s linear infinite;
+  }
+  g:nth-child(2n) path + path {
+    animation-delay: -1.2s;
+  }
+  g:nth-child(3n) path + path {
+    animation-delay: -2.3s;
+  }
+  .back path + path {
+    animation-direction: reverse;
+  }
+  .shut path + path {
+    display: none;
+  }
+  @keyframes pulse {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    path + path {
+      display: none;
+    }
+  }
+</style>

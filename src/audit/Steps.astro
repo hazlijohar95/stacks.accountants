@@ -1,0 +1,117 @@
+---
+const steps = [
+  { isa: "ISA 210, 220", title: "Accept", text: "Check you’re independent of the client, then agree the terms in writing." },
+  { isa: "ISA 320", title: "Set materiality", text: "Decide how big an error has to be before it would sway someone reading the accounts." },
+  { isa: "ISA 315", title: "Find the risks", text: "Learn the business and its controls, and work out where the accounts could be wrong." },
+  { isa: "ISA 330", title: "Test", text: "Answer each risk with evidence: samples, confirmations, journals, a day at the stock count." },
+  { isa: "ISA 450", title: "Add up the errors", text: "Ask the client to correct them. Weigh what’s left against materiality." },
+  { isa: "ISA 700", title: "Give your opinion", text: "Sign a report that says what you concluded, to the people who own the company." },
+];
+---
+
+<ol>
+  {
+    steps.map(({ isa, title, text }) => (
+      <li>
+        <i />
+        <div>
+          <h3>{title} <span class="mono">{isa}</span></h3>
+          <p>{text}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  ol {
+    width: min(100% - 2.5rem, 41rem);
+    margin: 0 auto;
+  }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: clamp(1.25rem, 5vw, 3rem);
+    padding-bottom: 2.25rem;
+  }
+  li:last-child {
+    padding-bottom: 0;
+  }
+  /* The line down to the next one. */
+  li:not(:last-child)::before {
+    position: absolute;
+    top: 3rem;
+    bottom: 0;
+    left: 1.5rem;
+    width: 1px;
+    background: var(--line);
+    content: "";
+  }
+  i {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px dashed #d9d7d5;
+    border-radius: 50%;
+    background: radial-gradient(#d6d3d0 0.8px, transparent 1.1px) center / 5px 5px #fff;
+  }
+  i::after {
+    width: 0.5625rem;
+    height: 0.5625rem;
+    border-radius: 50%;
+    background: #cfccc9;
+    content: "";
+  }
+  h3 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.25rem;
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+  span {
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  p {
+    max-width: 32rem;
+    margin-top: 0.25rem;
+    color: var(--muted);
+    line-height: 1.25;
+  }
+  /* Each stop lights as it passes the middle of the screen, where the browser can do it. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      i,
+      i::after {
+        animation: light linear both;
+        animation-timeline: var(--view);
+        animation-range: cover 28% cover 42%;
+      }
+      i::after {
+        animation-name: fill;
+      }
+    }
+  }
+  @keyframes light {
+    to {
+      border-color: var(--fill);
+      background-color: #fdeee6;
+    }
+  }
+  @keyframes fill {
+    to {
+      background: var(--fill);
+      scale: 1.25;
+    }
+  }
+</style>

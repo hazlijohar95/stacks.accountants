@@ -1,6 +1,7 @@
 import { useMemo, useState } from "preact/hooks";
 import { firstDigit, firstDigits, type Verdict } from "../tools/first-digits";
 import { AmountList } from "./AmountList";
+import { Slider } from "./Slider";
 import type { Amount } from "./spending";
 import css from "./Workbench.module.css";
 
@@ -32,20 +33,7 @@ export default function Digits({ amounts }: { amounts: Amount[] }) {
         <p>
           In most sets of real money figures, about 30% start with a 1 and under 5% with a 9. People who invent figures rarely get that right.
         </p>
-        <label class={css.slider}>
-          <span>
-            Slip in invoices just under RM 5,000 <output class="mono">{added}</output>
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={invented.length}
-            step={10}
-            value={added}
-            style={`--at:${added / invented.length}`}
-            onInput={(event) => setAdded(event.currentTarget.valueAsNumber)}
-          />
-        </label>
+        <Slider label="Slip in invoices just under RM 5,000" shown={String(added)} min={0} max={invented.length} step={10} value={added} set={setAdded} />
         {total > 0 && (
           <div class={css.verdict} data-verdict={verdict}>
             <p aria-live="polite">

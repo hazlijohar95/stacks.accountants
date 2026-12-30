@@ -1,0 +1,29 @@
+---
+/** Small squares where a block's lines cross. Goes inside a positioned block. */
+interface Props {
+  /** How far along the top and bottom edges, in percent. */
+  at?: number[];
+}
+const { at = [0, 100] } = Astro.props;
+---
+
+{at.flatMap((x) => [0, 100].map((y) => <i class:list={["joint", { inner: x > 0 && x < 100 }]} style={`left:${x}%;top:${y}%`} />))}
+
+<style>
+  .joint {
+    position: absolute;
+    z-index: 1;
+    width: 0.8125rem;
+    height: 0.8125rem;
+    margin: -0.4375rem 0 0 -0.40625rem;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--paper);
+    pointer-events: none;
+  }
+  @media (max-width: 56rem) {
+    .inner {
+      display: none;
+    }
+  }
+</style>

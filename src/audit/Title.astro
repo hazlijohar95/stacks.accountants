@@ -1,0 +1,44 @@
+---
+import Badge from "./Badge.astro";
+import type { Icon } from "./icons";
+interface Props {
+  phase: "plan" | "test" | "report";
+  icon: Icon;
+  label: string;
+  title: string;
+}
+const { phase, icon, label, title } = Astro.props;
+---
+
+<div class="title">
+  <Badge phase={phase} icon={icon}>{label}</Badge>
+  <h2>{title}</h2>
+  <p><slot /></p>
+</div>
+
+<style>
+  .title {
+    display: grid;
+    justify-items: center;
+    padding: 0 1.25rem clamp(2.25rem, 4.5vw, 4rem);
+    text-align: center;
+  }
+  h2 {
+    margin: 1.5rem 0 1.375rem;
+    font-size: clamp(2.125rem, 3.4vw, 3rem);
+    font-weight: 500;
+    line-height: 1.03;
+    letter-spacing: -0.03em;
+  }
+  p {
+    max-width: 42rem;
+    color: var(--muted);
+    font-size: 1.1875rem;
+    line-height: 1.25;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  p :global(a) {
+    text-underline-offset: 0.2em;
+  }
+</style>

@@ -205,7 +205,7 @@
 .income label {
   color: #9b9da7;
 }
-.income output {
+.income label b {
   display: block;
   color: #fff;
   font-size: 2rem;

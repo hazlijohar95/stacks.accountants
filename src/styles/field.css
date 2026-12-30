@@ -20,6 +20,8 @@ body {
   /* The side of the 76rem column that sections line up on. */
   --edge: max(var(--pad), calc(50vw - 38rem));
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Held in a variable because the minifier folds a plain view() into the animation shorthand, which browsers reject. */
+  --view: view();
   margin: 0;
   background: var(--paper);
   color: var(--ink);
@@ -81,7 +83,7 @@ code,
   @media (prefers-reduced-motion: no-preference) {
     .rise {
       animation: rise linear both;
-      animation-timeline: view();
+      animation-timeline: var(--view);
       animation-range: entry 0% entry 45%;
     }
   }

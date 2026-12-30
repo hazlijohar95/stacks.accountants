@@ -1,0 +1,137 @@
+---
+/** Every audit tool, by the part of the audit it belongs to. Ones without a link aren't built yet. */
+import { library } from "../library";
+import Glyph from "./Glyph.astro";
+import type { Icon } from "./icons";
+import Joints from "./Joints.astro";
+
+interface Entry {
+  icon: Icon;
+  name: string;
+  line: string;
+  live?: string;
+}
+const columns: { name: string; entries: Entry[] }[] = [
+  {
+    name: "Plan",
+    entries: [
+      { icon: "ruler", name: "Materiality", line: "Three lines from one benchmark", live: library.materiality.live },
+      { icon: "shield", name: "Independence check", line: "Ties to the client, before you accept" },
+      { icon: "map", name: "Risk map", line: "Accounts against assertions" },
+      { icon: "file", name: "Engagement letter", line: "The terms, agreed and versioned" },
+    ],
+  },
+  {
+    name: "Test",
+    entries: [
+      { icon: "book", name: "Journal reader", line: "Entries worth a second look", live: library.journals.live },
+      { icon: "dice", name: "Sample picker", line: "Drawn from a seed, with errors projected", live: library.sample.live },
+      { icon: "bars", name: "First-digit test", line: "Benford’s law on any list", live: library.firstDigits.live },
+      { icon: "mail", name: "Confirmations", line: "Sent and answered outside the client" },
+      { icon: "trend", name: "Expectation builder", line: "What the number should have been" },
+    ],
+  },
+  {
+    name: "Report",
+    entries: [
+      { icon: "scale", name: "Opinion finder", line: "From what’s left over to the wording", live: library.opinion.live },
+      { icon: "search", name: "Review notes", line: "Raised, answered, cleared" },
+      { icon: "lock", name: "File lock", line: "Closes the audit file on time" },
+    ],
+  },
+];
+---
+
+<div class="directory">
+  <Joints at={[0, 33.333, 66.667, 100]} />
+  {
+    columns.map(({ name, entries }) => (
+      <section>
+        <h3>{name}</h3>
+        <ul>
+          {entries.map(({ icon, name: title, line, live }) => {
+            const Element = live ? "a" : "div";
+            return (
+              <li>
+                <Element href={live?.replace("/audit", "")} class:list={["entry", { idea: !live }]}>
+                  <Glyph name={icon} size={20} />
+                  <span><b>{title}{!live && <small>Concept</small>}</b>{line}</span>
+                </Element>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .directory {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: solid var(--line);
+    border-width: 1px 0;
+  }
+  section {
+    padding: 2.25rem 1.5rem 2.25rem;
+  }
+  section + section {
+    border-left: 1px solid var(--line);
+  }
+  h3 {
+    padding: 0 1rem 0.75rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.625rem 1rem;
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  a.entry:hover {
+    background: var(--soft);
+  }
+  a.entry :global(svg) {
+    color: var(--test);
+  }
+  b {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .idea b {
+    color: var(--muted);
+  }
+  small {
+    padding: 0 0.375rem;
+    border: 1px dashed #c9c6c2;
+    border-radius: 3px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+  @media (max-width: 56rem) {
+    .directory {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    section {
+      padding: 1.5rem 0.25rem;
+    }
+    section + section {
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+  }
+</style>

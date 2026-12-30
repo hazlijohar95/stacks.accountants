@@ -92,7 +92,7 @@ export default function Phone() {
           <div class={css.income}>
             <label>
               Income for the year
-              <output>{ringgit(income)}</output>
+              <b>{ringgit(income)}</b>
               <input
                 type="range"
                 min={LEAST}

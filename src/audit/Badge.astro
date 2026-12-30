@@ -1,0 +1,36 @@
+---
+/** The dashed label over a section. Its colour says which part of the audit you're in. */
+import Glyph from "./Glyph.astro";
+import type { Icon } from "./icons";
+interface Props {
+  phase: "plan" | "test" | "report";
+  icon: Icon;
+}
+const { phase, icon } = Astro.props;
+---
+
+<span class={`badge mono ${phase}`}><Glyph name={icon} size={18} /><slot /></span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: max-content;
+    height: 2.125rem;
+    padding: 0 0.6875rem 0 0.5rem;
+    border: 1px dashed;
+    border-radius: 4px;
+    background: color-mix(in srgb, currentColor 7%, #fff);
+    font-size: 0.875rem;
+  }
+  .plan {
+    color: var(--plan);
+  }
+  .test {
+    color: var(--test);
+  }
+  .report {
+    color: var(--report);
+  }
+</style>
